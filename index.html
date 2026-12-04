@@ -137,7 +137,7 @@
 
       <!-- Version Badge -->
       <div class="pointer-events-none absolute bottom-2 right-3 z-30 text-[11px] font-mono font-semibold text-slate-300/75 bg-slate-950/50 px-2 py-0.5 rounded-md border border-slate-700/40">
-        version 0.4 patch 1.15
+        version 0.4 patch 1.18
       </div>
 
       <!-- Active Nickname Banner -->
@@ -319,7 +319,31 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
         <div class="p-3.5 rounded-xl bg-purple-500/15 border border-purple-500/40">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-black text-purple-300">Патч 1.15 (текущий)</span>
+            <span class="font-black text-purple-300">Патч 1.18 (текущий)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">При создании или входе в комнату игра просит ввести ник, а при выходе из комнаты (кнопка «🚪 Выйти») ник сбрасывается и снова становится свободным.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.17</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Убраны все ключи и админ-панель из мультиплеера — теперь вход в комнату до 5 человек открыт сразу по коду комнаты и нику.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.16</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Исправлен вход друга по новому ключу из админ-панели: гость может ввести выданный ему ключ на своём устройстве, а реальная проверка этого ключа выполняется на стороне хоста при входе в комнату.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.15</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
           </div>
           <p class="text-slate-200">Усилена защита мультиплеера: админ-код скрыт через SHA-256, а <strong>хост комнаты проверяет ключ каждого гостя</strong> при входе и может кикнуть любого игрока кнопкой 🚫.</p>
@@ -519,30 +543,13 @@
         </button>
       </div>
       <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
-        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-100 leading-relaxed">
-          Для получения ключа мультиплеера напишите <a href="https://t.me/K1ote" target="_blank" rel="noopener noreferrer" class="font-black text-sky-300 underline">@K1ote</a> в Telegram.
-        </div>
-
-        <div class="flex justify-end">
-          <button id="openAdminBtn" type="button" class="text-[11px] text-slate-400 hover:text-amber-300 underline cursor-pointer">
-            🛡️ Админ-панель
-          </button>
-        </div>
-
-        <div id="multiLockedBox" class="space-y-2">
-          <div class="flex gap-2">
-            <input id="multiKeyInput" type="text" placeholder="Введи ключ доступа..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white uppercase focus:outline-none focus:border-sky-400" />
-            <button id="activateKeyBtn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
-              Войти
-            </button>
-          </div>
-          <p id="multiKeyError" class="hidden text-xs text-red-400 font-semibold">Неверный ключ! Напиши @K1ote в Telegram для получения ключа.</p>
-        </div>
-
-        <div id="multiUnlockedBox" class="hidden space-y-3">
-          <div class="flex items-center justify-between bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-xs">
-            <span>Твой ник (по ключу): <strong id="myMultiNick" class="text-emerald-300">Егор</strong></span>
-            <button id="logoutKeyBtn" type="button" class="text-slate-400 hover:text-red-400 underline cursor-pointer">Сменить ключ</button>
+        <div id="multiUnlockedBox" class="space-y-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 bg-slate-950/80 px-3 py-2 rounded-xl border border-slate-800 text-xs">
+              <span class="text-slate-400 shrink-0">Твой ник:</span>
+              <input id="multiNickInput" type="text" maxlength="16" placeholder="Напиши ник для комнаты..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white font-bold focus:outline-none focus:border-emerald-400" />
+            </div>
+            <p id="nickReqError" class="hidden text-[11px] text-amber-400 font-semibold px-1">Сначала напиши свой ник перед входом в комнату!</p>
           </div>
 
           <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
@@ -571,8 +578,10 @@
           <!-- Комната: ники игроков, статус (в лобби / вышел) и выбор режима хостом -->
           <div id="roomLobbyBox" class="hidden p-3 rounded-xl bg-slate-950/90 border border-emerald-500/40 space-y-2.5">
             <div class="flex items-center justify-between text-xs font-black text-emerald-300">
-              <span>🏠 Комната</span>
-              <span id="lobbyCountText" class="text-slate-300">1 / 5</span>
+              <span>🏠 Комната (<span id="lobbyCountText" class="text-slate-300">1 / 5</span>)</span>
+              <button id="leaveRoomBtn" type="button" class="text-[11px] text-red-300 hover:text-red-200 bg-red-500/15 border border-red-500/40 px-2 py-0.5 rounded-lg font-bold cursor-pointer">
+                🚪 Выйти
+              </button>
             </div>
             <div id="lobbyPlayersList" class="space-y-1 text-xs max-h-36 overflow-y-auto">
               <!-- Populated by JS -->
@@ -599,53 +608,6 @@
 
           <div id="p2pStatusText" class="text-xs text-center font-semibold text-slate-400">
             Статус: не подключено
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin Panel Modal -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl w-full max-w-md flex flex-col shadow-2xl">
-      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-black text-amber-300">🛡️ Админ-панель</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Управление разрешёнными ключами мультиплеера</p>
-        </div>
-        <button id="closeAdminBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
-          ✕ Закрыть
-        </button>
-      </div>
-      <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
-        <div id="adminAuthBox" class="space-y-2">
-          <div class="text-xs text-slate-300">Введи админ-код для доступа:</div>
-          <div class="flex gap-2">
-            <input id="adminPinInput" type="password" placeholder="Код..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
-            <button id="adminLoginBtn" type="button" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
-              Войти
-            </button>
-          </div>
-          <p id="adminPinError" class="hidden text-xs text-red-400 font-semibold">Неверный админ-код!</p>
-        </div>
-
-        <div id="adminPanelBox" class="hidden space-y-3">
-          <div class="space-y-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-            <div class="text-xs font-bold text-slate-300">Добавить разрешённый ключ</div>
-            <div class="grid grid-cols-2 gap-2">
-              <input id="adminNewKeyInput" type="text" placeholder="Ключ (KEY-ИМЯ)" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white uppercase focus:outline-none focus:border-amber-400" />
-              <input id="adminNewNickInput" type="text" placeholder="Ник игрока" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
-            </div>
-            <button id="adminAddKeyBtn" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs cursor-pointer">
-              ➕ Активировать ключ
-            </button>
-          </div>
-
-          <div>
-            <div class="text-xs font-bold text-slate-400 mb-1.5">Действующие ключи:</div>
-            <div id="adminKeysList" class="space-y-1.5 max-h-44 overflow-y-auto text-xs">
-              <!-- Populated by JS -->
-            </div>
           </div>
         </div>
       </div>
@@ -767,8 +729,7 @@
       const p2pHudPill = document.getElementById('p2pHudPill');
       const p2pRivalLabel = document.getElementById('p2pRivalLabel');
       const p2pRivalScore = document.getElementById('p2pRivalScore');
-      const myMultiNick = document.getElementById('myMultiNick');
-      const logoutKeyBtn = document.getElementById('logoutKeyBtn');
+
       const roomLobbyBox = document.getElementById('roomLobbyBox');
       const lobbyCountText = document.getElementById('lobbyCountText');
       const lobbyPlayersList = document.getElementById('lobbyPlayersList');
@@ -779,10 +740,9 @@
       const multiModal = document.getElementById('multiModal');
       const openMultiBtn = document.getElementById('openMultiBtn');
       const closeMultiBtn = document.getElementById('closeMultiBtn');
-      const multiKeyInput = document.getElementById('multiKeyInput');
-      const activateKeyBtn = document.getElementById('activateKeyBtn');
-      const multiKeyError = document.getElementById('multiKeyError');
-      const multiLockedBox = document.getElementById('multiLockedBox');
+      const multiNickInput = document.getElementById('multiNickInput');
+      const nickReqError = document.getElementById('nickReqError');
+      const leaveRoomBtn = document.getElementById('leaveRoomBtn');
       const multiUnlockedBox = document.getElementById('multiUnlockedBox');
       const createRoomBtn = document.getElementById('createRoomBtn');
       const copyRoomBtn = document.getElementById('copyRoomBtn');
@@ -790,18 +750,6 @@
       const joinRoomInput = document.getElementById('joinRoomInput');
       const joinRoomBtn = document.getElementById('joinRoomBtn');
       const p2pStatusText = document.getElementById('p2pStatusText');
-      const adminModal = document.getElementById('adminModal');
-      const openAdminBtn = document.getElementById('openAdminBtn');
-      const closeAdminBtn = document.getElementById('closeAdminBtn');
-      const adminAuthBox = document.getElementById('adminAuthBox');
-      const adminPinInput = document.getElementById('adminPinInput');
-      const adminLoginBtn = document.getElementById('adminLoginBtn');
-      const adminPinError = document.getElementById('adminPinError');
-      const adminPanelBox = document.getElementById('adminPanelBox');
-      const adminNewKeyInput = document.getElementById('adminNewKeyInput');
-      const adminNewNickInput = document.getElementById('adminNewNickInput');
-      const adminAddKeyBtn = document.getElementById('adminAddKeyBtn');
-      const adminKeysList = document.getElementById('adminKeysList');
       const resetProgressBtn = document.getElementById('resetProgressBtn');
 
       modalTotalCount.textContent = WORDS.length;
@@ -970,7 +918,7 @@
         score: 0,
         bestScore: savedData.bestScore || 0,
         elo: savedData.elo || 1000,
-        playerName: savedData.playerName || 'Егор',
+        playerName: '',
         multiUnlocked: !!savedData.multiUnlocked,
         activeKey: savedData.activeKey || '',
         approvedKeys: savedData.approvedKeys || {
@@ -3849,83 +3797,56 @@
       let roomRoster = {};   // { peerId: { nick, score, status, ry, ox } }
       let ghostPositions = {}; // { peerId: { ry, ox } } — плавное отставание
 
-      function renderAdminKeys() {
-        adminKeysList.innerHTML = '';
-        Object.entries(state.approvedKeys).forEach(([k, nick]) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center justify-between bg-slate-950/80 border border-slate-800 px-2.5 py-1.5 rounded-lg';
-          row.innerHTML = `<span><strong class="text-amber-300 font-mono">${k}</strong> → <span class="text-white">${nick}</span></span>`;
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'text-red-400 hover:text-red-300 font-bold px-1.5 cursor-pointer';
-          delBtn.textContent = '✕';
-          delBtn.addEventListener('click', () => {
-            delete state.approvedKeys[k];
-            saveProgress();
-            renderAdminKeys();
-          });
-          row.appendChild(delBtn);
-          adminKeysList.appendChild(row);
-        });
-      }
-
-      openAdminBtn.addEventListener('click', () => {
-        adminPinInput.value = '';
-        adminPinError.classList.add('hidden');
-        adminAuthBox.classList.remove('hidden');
-        adminPanelBox.classList.add('hidden');
-        adminModal.classList.remove('hidden');
-      });
-      closeAdminBtn.addEventListener('click', () => adminModal.classList.add('hidden'));
-
-      const ADMIN_HASH = '434dbd07bc54f593ede0fe8e4d0b93a7f9dce4e90088d73c1011c7bb3b87b8ac';
-      async function sha256Hex(str) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      adminLoginBtn.addEventListener('click', async () => {
-        const entered = (adminPinInput.value || '').trim();
-        let ok = false;
-        try {
-          ok = (await sha256Hex(entered)) === ADMIN_HASH;
-        } catch (e) {
-          ok = false;
-        }
-        if (ok) {
-          adminPinError.classList.add('hidden');
-          adminAuthBox.classList.add('hidden');
-          adminPanelBox.classList.remove('hidden');
-          renderAdminKeys();
-        } else {
-          adminPinError.classList.remove('hidden');
+      function requireNickForRoom() {
+        const nm = (multiNickInput.value || '').trim();
+        if (!nm) {
+          nickReqError.classList.remove('hidden');
+          multiNickInput.focus();
           playEmptySound();
+          return false;
         }
-      });
+        nickReqError.classList.add('hidden');
+        state.playerName = nm;
+        return true;
+      }
 
-      adminAddKeyBtn.addEventListener('click', () => {
-        const k = (adminNewKeyInput.value || '').trim().toUpperCase();
-        const nick = (adminNewNickInput.value || '').trim() || (k.startsWith('KEY-') ? k.slice(4) : k);
-        if (!k) return;
-        state.approvedKeys[k] = nick;
-        adminNewKeyInput.value = '';
-        adminNewNickInput.value = '';
-        saveProgress();
-        renderAdminKeys();
-        playCatchSound(true);
-      });
+      function leaveRoomAndResetNick() {
+        if (p2pSyncTimer) {
+          clearInterval(p2pSyncTimer);
+          p2pSyncTimer = null;
+        }
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+          peer = null;
+        }
+        guestConns = [];
+        hostConn = null;
+        isRoomHost = false;
+        currentRoomId = '';
+        roomRoster = {};
+        ghostPositions = {};
+        state.playerName = '';
+        multiNickInput.value = '';
+        roomCodeBox.classList.add('hidden');
+        copyRoomBtn.classList.add('hidden');
+        roomLobbyBox.classList.add('hidden');
+        p2pHudPill.classList.add('hidden');
+        p2pStatusText.textContent = 'Ты вышел из комнаты — ник сброшен и свободен';
+        p2pStatusText.className = 'text-xs text-center font-semibold text-slate-400';
+      }
+
+      leaveRoomBtn.addEventListener('click', leaveRoomAndResetNick);
 
       function updateMultiUI() {
-        myMultiNick.textContent = state.playerName;
-        if (state.multiUnlocked) {
-          multiLockedBox.classList.add('hidden');
-          multiUnlockedBox.classList.remove('hidden');
-        } else {
-          multiLockedBox.classList.remove('hidden');
-          multiUnlockedBox.classList.add('hidden');
-        }
+        multiNickInput.value = state.playerName;
         renderRoomRoster();
       }
+
+      multiNickInput.addEventListener('input', () => {
+        const nm = (multiNickInput.value || '').trim();
+        state.playerName = nm;
+        if (nm) nickReqError.classList.add('hidden');
+      });
 
       function renderRoomRoster() {
         const entries = Object.values(roomRoster);
@@ -4020,6 +3941,7 @@
       }
 
       createRoomBtn.addEventListener('click', () => {
+        if (!requireNickForRoom()) return;
         if (typeof Peer === 'undefined') {
           p2pStatusText.textContent = 'PeerJS недоступен (проверь интернет)';
           return;
@@ -4055,27 +3977,15 @@
                 setTimeout(() => conn.close(), 200);
                 return;
               }
-              let authed = false;
+              guestConns.push(conn);
+              roomRoster[conn.peer] = { nick: 'Игрок', score: 0, status: '🟡 В лобби' };
+              p2pStatusText.textContent = `🟢 Игроков в комнате: ${guestConns.filter(c => c.open).length + 1} / 5`;
+              p2pStatusText.className = 'text-xs text-center font-bold text-emerald-400';
+              playWinSound();
+              broadcastRoster();
 
               conn.on('data', (data) => {
                 if (!data) return;
-                if (data.type === 'auth') {
-                  const gKey = (data.key || '').trim().toUpperCase();
-                  if (!state.approvedKeys[gKey]) {
-                    conn.send({ type: 'auth_rejected' });
-                    setTimeout(() => conn.close(), 150);
-                    return;
-                  }
-                  authed = true;
-                  guestConns.push(conn);
-                  roomRoster[conn.peer] = { nick: state.approvedKeys[gKey], score: 0, status: '🟡 В лобби' };
-                  p2pStatusText.textContent = `🟢 Игроков в комнате: ${guestConns.filter(c => c.open).length + 1} / 5`;
-                  p2pStatusText.className = 'text-xs text-center font-bold text-emerald-400';
-                  playWinSound();
-                  broadcastRoster();
-                  return;
-                }
-                if (!authed) return;
                 if (data.type === 'sync') {
                   roomRoster[conn.peer] = {
                     nick: data.nick || 'Игрок',
@@ -4097,9 +4007,7 @@
               });
 
               const onLeave = () => {
-                if (roomRoster[conn.peer]) {
-                  roomRoster[conn.peer].status = '🟡 Вышел / В лобби';
-                }
+                delete roomRoster[conn.peer];
                 guestConns = guestConns.filter(c => c !== conn);
                 broadcastRoster();
               };
@@ -4134,6 +4042,7 @@
       });
 
       joinRoomBtn.addEventListener('click', () => {
+        if (!requireNickForRoom()) return;
         const targetId = (joinRoomInput.value || '').trim().toUpperCase();
         if (!targetId) return;
         if (typeof Peer === 'undefined') {
@@ -4157,7 +4066,7 @@
               p2pStatusText.textContent = '🟢 Подключено к комнате!';
               p2pStatusText.className = 'text-xs text-center font-bold text-emerald-400';
               playWinSound();
-              conn.send({ type: 'auth', key: state.activeKey, nick: state.playerName });
+              conn.send({ type: 'sync', nick: state.playerName, score: 0, inLobby: true });
               startSyncTimer();
             });
             conn.on('data', (data) => {
@@ -4223,29 +4132,6 @@
         resizeCanvas();
         multiModal.classList.add('hidden');
         startGame();
-      });
-
-      logoutKeyBtn.addEventListener('click', () => {
-        state.multiUnlocked = false;
-        saveProgress();
-        updateMultiUI();
-      });
-
-      activateKeyBtn.addEventListener('click', () => {
-        const val = (multiKeyInput.value || '').trim().toUpperCase();
-        if (state.approvedKeys[val]) {
-          state.playerName = state.approvedKeys[val];
-          state.activeKey = val;
-          state.multiUnlocked = true;
-        } else {
-          multiKeyError.classList.remove('hidden');
-          playEmptySound();
-          return;
-        }
-        multiKeyError.classList.add('hidden');
-        saveProgress();
-        updateMultiUI();
-        playWinSound();
       });
 
       openMultiBtn.addEventListener('click', () => {
