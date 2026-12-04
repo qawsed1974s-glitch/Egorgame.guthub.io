@@ -126,7 +126,7 @@
 
       <!-- Version Badge -->
       <div class="pointer-events-none absolute bottom-2 right-3 z-30 text-[11px] font-mono font-semibold text-slate-300/75 bg-slate-950/50 px-2 py-0.5 rounded-md border border-slate-700/40">
-        version 0.1 patch 1.3
+        version 0.4 patch 1.5
       </div>
 
       <!-- Active Nickname Banner -->
@@ -165,7 +165,7 @@
             Egor game
           </h2>
           <p id="overlayDesc" class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
-            Нажми <strong>2 раза</strong> на любой режим, чтобы начать! Подсказка по управлению — кнопка <strong class="text-sky-300">i</strong> в левом верхнем углу.
+            Нажми на любой режим, чтобы сразу начать игру! Подсказка по управлению — кнопка <strong class="text-sky-300">i</strong> в левом верхнем углу.
           </p>
 
           <!-- Mode Selector Cards -->
@@ -202,7 +202,16 @@
                 <span>🪜</span><span>Спуск с лестницы</span>
               </div>
               <p class="text-[11px] text-slate-300 mt-1 leading-snug">
-                От 1-го лица: зажми чтобы идти, отпусти — стой! Из тёмных просветов перил вылезают подножки (остановись, и она уберётся) и подлетает дрон!
+                От 1-го лица (видны ноги): зажми чтобы идти, отпусти — стой! Собирай яблоки, жди пока уберётся подножка и замри на 3с при дроне!
+              </p>
+            </button>
+
+            <button type="button" data-mode="oil" class="sm:col-span-2 mode-card p-3 rounded-xl border-2 border-slate-700 bg-slate-800/70 hover:border-amber-400 transition cursor-pointer">
+              <div class="text-base font-black text-white flex items-center gap-1.5">
+                <span>🧈</span><span>На пузе по маслу (НОВИНКА!)</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+                Вид сверху: Егор с большим пузом катится по маслу, уклоняется от бурундуков «пть пть», собирает масло для ускорения и сбивает орду «пть пть» с битами каждые 50 очков!
               </p>
             </button>
           </div>
@@ -244,7 +253,7 @@
     </div>
 
     <!-- Touch / On-screen Controls -->
-    <div class="w-full max-w-5xl mt-3 flex items-center justify-between gap-2 sm:gap-3 px-1">
+    <div id="bottomControlsBar" class="hidden w-full max-w-5xl mt-3 flex items-center justify-between gap-2 sm:gap-3 px-1">
       <div class="flex items-center gap-2 text-xs text-slate-400">
         <span>Слово:</span>
         <span id="currentAliasPill" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-orange-300 font-bold">егор</span>
@@ -299,7 +308,23 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
         <div class="p-3.5 rounded-xl bg-purple-500/15 border border-purple-500/40">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-black text-purple-300">Патч 1.3 (текущий)</span>
+            <span class="font-black text-purple-300">Патч 1.5 (текущий)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Каждые 15 секунд прилетает <strong>Дед Мороз</strong>, сбрасывает подарок и даёт Егору ускорение и невосприимчивость на 5 секунд!</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/50">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-amber-300">Обновление 0.4 — «На пузе по маслу»</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 font-bold">Обновление</span>
+          </div>
+          <p class="text-slate-200">Новый режим с видом сверху: Егор с большим пузом катится по маслу, уклоняется от бурундуков «пть пть», ускоряется от бутылок с маслом и сбивает орду «пть пть» с битами каждые 50 очков! Также на лестнице теперь видны ноги, добавлена новогодняя музыка и SFX, убрана лишняя кнопка прыжка в меню, а вход в режим — в 1 клик.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-purple-300">Патч 1.3</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
           </div>
           <p class="text-slate-300">Добавлена зимняя атмосфера со снегом, новогодняя гирлянда в главном меню, а время сканирования дрона сокращено до 3 секунд.</p>
@@ -371,7 +396,8 @@
       <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 space-y-2">
           <div class="text-sm font-black text-sky-300">💻 На ПК</div>
-          <p><strong class="text-white">Меню:</strong> 2 клика по карточке режима для старта.</p>
+          <p><strong class="text-white">Меню:</strong> 1 клик по карточке режима сразу запускает игру.</p>
+          <p><strong class="text-amber-300">На пузе по маслу:</strong> <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">A</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">D</kbd> или <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">←</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">→</kbd> — двигаться влево/вправо.</p>
           <p><strong class="text-orange-300">По 1 слову / Бесконечный:</strong> <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">Пробел</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">W</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">↑</kbd> — прыжок (x2).</p>
           <p><strong class="text-emerald-300">Джунгли (АВП):</strong> Мышь — прицел, ЛКМ — выстрел, ПКМ или 2 клика — зум прицела, <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">R</kbd> — перезарядка.</p>
           <p><strong class="text-amber-300">Лестница:</strong> Зажать <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">W</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">↑</kbd> или ЛКМ — идти, отпустить — стоять. <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">Пробел</kbd> — прыжок.</p>
@@ -379,7 +405,8 @@
 
         <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 space-y-2">
           <div class="text-sm font-black text-emerald-300">📱 На телефоне</div>
-          <p><strong class="text-white">Меню:</strong> Быстрый двойной тап по карточке режима для старта.</p>
+          <p><strong class="text-white">Меню:</strong> 1 тап по карточке режима сразу запускает игру.</p>
+          <p><strong class="text-amber-300">На пузе по маслу:</strong> Води пальцем влево/вправо по экрану.</p>
           <p><strong class="text-orange-300">По 1 слову / Бесконечный:</strong> Тап, свайп вверх или кнопка <strong>«ПРЫЖОК»</strong>.</p>
           <p><strong class="text-emerald-300">Джунгли (АВП):</strong> Тап/ведение пальцем — прицел и огонь, двойной тап — зум прицела, свайп вниз или <strong>«ПЕРЕЗАРЯД»</strong> — перезарядка.</p>
           <p><strong class="text-amber-300">Лестница:</strong> Зажать экран — идти, отпустить — стоять, двойной тап или свайп вверх — прыжок.</p>
@@ -484,6 +511,7 @@
       const backBtn = document.getElementById('backBtn');
       const overlayBackBtn = document.getElementById('overlayBackBtn');
       const btnReload = document.getElementById('btnReload');
+      const bottomControlsBar = document.getElementById('bottomControlsBar');
       const btnAction = document.getElementById('btnAction');
 
       const collectionModal = document.getElementById('collectionModal');
@@ -542,10 +570,21 @@
         return audioCtx;
       }
 
-      const RUNNER_BASS = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
-      const RUNNER_LEAD = [440, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25];
-      const JUNGLE_BASS = [98, 0, 98, 116.54, 130.81, 0, 116.54, 98];
-      const JUNGLE_LEAD = [392, 466.16, 0, 523.25, 587.33, 0, 466.16, 392];
+      // Новогодняя мелодия (в духе Jingle Bells / зимняя чиптюн-тема)
+      const XMAS_LEAD = [
+        659.25, 659.25, 659.25, 0,
+        659.25, 659.25, 659.25, 0,
+        659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
+        698.46, 698.46, 698.46, 698.46,
+        698.46, 659.25, 659.25, 659.25,
+        659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
+      ];
+      const XMAS_BASS = [
+        130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+        130.81, 0, 196.00, 0, 130.81, 146.83, 164.81, 196.00,
+        174.61, 0, 130.81, 0, 130.81, 0, 196.00, 0,
+        146.83, 0, 196.00, 0, 196.00, 0, 146.83, 0
+      ];
 
       function playMusicNote(freq, dur, type, vol) {
         if (!musicEnabled || !audioCtx || freq <= 0) return;
@@ -561,21 +600,36 @@
         osc.stop(audioCtx.currentTime + dur);
       }
 
+      function playSleighBell() {
+        if (!soundEnabled) return;
+        playTone(1760, 0.07, 'sine', 0.06, 2093);
+        setTimeout(() => playTone(2349, 0.08, 'sine', 0.05), 45);
+      }
+
+      function playBowlingHit() {
+        if (!soundEnabled) return;
+        playTone(260, 0.12, 'triangle', 0.12, 95);
+        setTimeout(() => playTone(880, 0.09, 'sine', 0.07, 1320), 50);
+      }
+
       function startMusicLoop() {
         if (musicTimer) clearInterval(musicTimer);
         musicTimer = setInterval(() => {
           if (!musicEnabled || state.mode !== 'playing') return;
           ensureAudio();
-          const isJungle = state.gameType === 'jungle';
-          const bass = isJungle ? JUNGLE_BASS : RUNNER_BASS;
-          const lead = isJungle ? JUNGLE_LEAD : RUNNER_LEAD;
-          const idx = musicStep % bass.length;
-          playMusicNote(bass[idx], 0.14, 'triangle', 0.045);
-          if (lead[idx] > 0) {
-            playMusicNote(lead[idx], 0.12, isJungle ? 'sawtooth' : 'square', 0.024);
+          const idx = musicStep % XMAS_LEAD.length;
+          if (XMAS_BASS[idx] > 0) {
+            playMusicNote(XMAS_BASS[idx], 0.17, 'triangle', 0.045);
+          }
+          if (XMAS_LEAD[idx] > 0) {
+            playMusicNote(XMAS_LEAD[idx], 0.14, 'square', 0.025);
+          }
+          // Бубенцы на каждом 4-м шаге
+          if (idx % 4 === 2) {
+            playMusicNote(2637, 0.04, 'sine', 0.015);
           }
           musicStep += 1;
-        }, 175);
+        }, 185);
       }
 
       function playTone(freq, duration, type = 'sawtooth', volume = 0.08, slideTo = null) {
@@ -668,6 +722,22 @@
         stairsWalking: false,
         drone: { state: 'idle', timer: 0, nextIn: 7, bob: 0 },
         spawnTripTimer: 1.5,
+        oil: {
+          x: 400,
+          y: 320,
+          boostTimer: 0,
+          speedMult: 1,
+          nextHordeScore: 50,
+          hordeCountBase: 6,
+          hordeActive: false,
+          scoreAccum: 0,
+          ptits: [],
+          bottles: [],
+          hordeGuys: [],
+          spawnPtitTimer: 0.6,
+          spawnBottleTimer: 3.5,
+          trail: []
+        },
         reloadTimer: 0,
         reloadDuration: 1.15,
         weaponRecoil: 0,
@@ -693,6 +763,8 @@
         popups: [],
         clouds: [],
         snowflakes: [],
+        santa: { active: false, x: -100, y: 62, timer: 15, giftGiven: false },
+        santaBuffTimer: 0,
         hills: [],
         jungleTrees: [],
         spawnNickTimer: 0.5,
@@ -713,7 +785,9 @@
           }
         });
 
-        if (state.gameType === 'jungle') {
+        if (state.gameType === 'oil') {
+          state.oil.x = Math.max(42, Math.min(state.width - 42, state.pointer.x));
+        } else if (state.gameType === 'jungle') {
           modeSubtitle.innerHTML = 'Режим: <span class="text-emerald-400 font-bold">Джунгли (От 1-го лица)</span>';
           btnAction.textContent = '🔫 ОГОНЬ';
           ammoHud.classList.remove('hidden');
@@ -725,6 +799,12 @@
           ammoHud.classList.add('hidden');
           btnReload.classList.add('hidden');
           canvas.style.cursor = 'default';
+        } else if (state.gameType === 'oil') {
+          modeSubtitle.innerHTML = 'Режим: <span class="text-yellow-400 font-bold">На пузе по маслу</span>';
+          btnAction.textContent = '🛢️ УСКОР';
+          ammoHud.classList.add('hidden');
+          btnReload.classList.add('hidden');
+          canvas.style.cursor = 'ew-resize';
         } else if (state.gameType === 'stairs') {
           modeSubtitle.innerHTML = 'Режим: <span class="text-amber-400 font-bold">Лестница (Зажми чтобы идти)</span>';
           btnAction.textContent = '⬆️ ПРЫЖОК';
@@ -808,6 +888,10 @@
 
         if (state.gameType === 'story') {
           hudProgressLabel.innerHTML = `Осталось: <span class="text-white font-black">${state.storyQueue.length}</span>/${WORDS.length}`;
+        } else if (state.gameType === 'oil') {
+          hudProgressLabel.innerHTML = state.oil.hordeActive
+            ? `🐿️ Орда: <span class="text-red-400 font-black">${state.oil.hordeGuys.length}</span>`
+            : `🎯 До орды: <span class="text-yellow-300 font-black">${Math.max(0, state.oil.nextHordeScore - Math.floor(state.score))}</span>`;
         } else if (state.gameType === 'stairs') {
           hudProgressLabel.innerHTML = `🍎 Яблок: <span class="text-white font-black">${state.stairsAppleCount}</span>`;
         } else if (state.gameType === 'jungle') {
@@ -872,6 +956,8 @@
         state.turbo = 100;
         state.turboActive = false;
         state.invulnTimer = 0;
+        state.santa = { active: false, x: -100, y: 62, timer: 15, giftGiven: false };
+        state.santaBuffTimer = 0;
         state.fireCooldown = 0;
 
         state.storyQueue = [...WORDS];
@@ -892,6 +978,22 @@
         state.stairsWalking = false;
         state.drone = { state: 'idle', timer: 0, nextIn: 6.5, bob: 0 };
         state.spawnTripTimer = 1.3;
+        state.oil = {
+          x: state.width / 2,
+          y: state.height - 76,
+          boostTimer: 0,
+          speedMult: 1,
+          nextHordeScore: 50,
+          hordeCountBase: 6,
+          hordeActive: false,
+          scoreAccum: 0,
+          ptits: [],
+          bottles: [],
+          hordeGuys: [],
+          spawnPtitTimer: 0.5,
+          spawnBottleTimer: 2.8,
+          trail: []
+        };
         state.reloadTimer = 0;
         state.weaponRecoil = 0;
         state.pointer.x = state.width / 2;
@@ -939,6 +1041,7 @@
         resetGame();
         state.mode = 'playing';
         overlay.classList.add('hidden');
+        if (state.gameType === 'oil') bottomControlsBar.classList.add('hidden'); else bottomControlsBar.classList.remove('hidden');
         backBtn.classList.remove('hidden');
         overlayBackBtn.classList.add('hidden');
         pauseBtn.textContent = '⏸️ Пауза';
@@ -947,6 +1050,7 @@
       function openMenu(title = 'Egor game', desc = 'Нажми 2 раза на любой режим, чтобы начать!') {
         state.mode = 'menu';
         state.scoped = false;
+        bottomControlsBar.classList.add('hidden');
         backBtn.classList.add('hidden');
         overlayBackBtn.classList.add('hidden');
         overlayEmoji.textContent = '🏍️💨';
@@ -1004,6 +1108,7 @@
         updateHUD();
 
         modeSelector.classList.remove('hidden');
+        bottomControlsBar.classList.add('hidden');
         overlayBackBtn.classList.remove('hidden');
         backBtn.classList.add('hidden');
         if (wonAll) {
@@ -1019,7 +1124,7 @@
           overlayTitle.textContent = state.gameType === 'jungle' ? 'Джунгли прорваны!' : 'Питбайк заглох!';
           overlayDesc.textContent = state.gameType === 'jungle'
             ? 'Тебя побили мужики с битой или слова прорвали джунгли!'
-            : (state.gameType === 'stairs' ? 'Егор упал или засветился перед дроном — подошли и побили битой!' : 'Подошёл мужик с битой и побил Егора! Попробуй ещё раз!');
+            : (state.gameType === 'oil' ? 'Бурундуки «пть пть» остановили Егора на масле!' : (state.gameType === 'stairs' ? 'Егор упал или засветился перед дроном — подошли и побили битой!' : 'Подошёл мужик с битой и побил Егора! Попробуй ещё раз!'));
         }
 
         finalScoreEl.textContent = Math.floor(state.score);
@@ -1235,9 +1340,176 @@
         return startY + x * slope;
       }
 
+      function spawnOilHorde() {
+        const o = state.oil;
+        o.hordeActive = true;
+        o.hordeGuys = [];
+        const count = o.hordeCountBase;
+        const margin = 64;
+        const usableW = Math.max(180, state.width - margin * 2);
+        for (let i = 0; i < count; i++) {
+          const row = Math.floor(i / 4);
+          const col = i % 4;
+          const x = margin + ((col + 0.5) / Math.min(4, count)) * usableW + (Math.random() - 0.5) * 35;
+          const y = -40 - row * 58 - Math.random() * 20;
+          o.hordeGuys.push({ x, y, r: 20, bob: Math.random() * Math.PI * 2 });
+        }
+        playTone(300, 0.18, 'sawtooth', 0.09, 520);
+        addPopup(state.width / 2, state.height * 0.3, `🐿️ ОРДА ПТЬ ПТЬ С БИТАМИ (${count})! СБИВАЙ!`, '#fbbf24');
+      }
+
+      function updateOil(dt) {
+        const o = state.oil;
+        o.y = state.height - 76;
+
+        // +2 очка каждую секунду!
+        o.scoreAccum += 2 * dt;
+        if (o.scoreAccum >= 1) {
+          const add = Math.floor(o.scoreAccum);
+          o.scoreAccum -= add;
+          state.score += add;
+          if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+        }
+
+        if (o.boostTimer > 0) o.boostTimer -= dt;
+        const boostFactor = (o.boostTimer > 0 || state.santaBuffTimer > 0) ? 1.55 : 1.0;
+        const scrollSpeed = (210 * o.speedMult) * boostFactor;
+        state.distance += scrollSpeed * dt;
+
+        // Движение Егора с большим пузом влево/вправо
+        const moveSpd = 380 * (o.boostTimer > 0 ? 1.25 : 1.0);
+        if (state.keys.left) o.x -= moveSpd * dt;
+        if (state.keys.right) o.x += moveSpd * dt;
+        o.x = Math.max(42, Math.min(state.width - 42, o.x));
+
+        // Масляный след за пузом
+        o.trail.push({ x: o.x, y: o.y + 18, r: o.boostTimer > 0 ? 22 : 16, life: 0.45 });
+        for (let i = o.trail.length - 1; i >= 0; i--) {
+          o.trail[i].y += scrollSpeed * 0.65 * dt;
+          o.trail[i].life -= dt;
+          if (o.trail[i].life <= 0) o.trail.splice(i, 1);
+        }
+
+        // Проверка на 50, 100, 150... очков -> Орда пть пть с битами!
+        if (!o.hordeActive && state.score >= o.nextHordeScore) {
+          spawnOilHorde();
+        }
+
+        if (!o.hordeActive) {
+          // Спавн бурундуков "пть пть" (уклоняться)
+          o.spawnPtitTimer -= dt;
+          if (o.spawnPtitTimer <= 0) {
+            const x = 44 + Math.random() * Math.max(80, state.width - 88);
+            o.ptits.push({ x, y: -30, r: 17, vx: (Math.random() - 0.5) * 45, bob: Math.random() * Math.PI * 2 });
+            o.spawnPtitTimer = Math.max(0.32, (0.85 / o.speedMult)) + Math.random() * 0.35;
+          }
+
+          // Спавн бутылок с маслом (ускорение)
+          o.spawnBottleTimer -= dt;
+          if (o.spawnBottleTimer <= 0) {
+            const x = 48 + Math.random() * Math.max(80, state.width - 96);
+            o.bottles.push({ x, y: -30, r: 18, bob: 0 });
+            o.spawnBottleTimer = 4.2 + Math.random() * 2.5;
+          }
+        }
+
+        // Обновление обычных пть пть
+        for (let i = o.ptits.length - 1; i >= 0; i--) {
+          const pt = o.ptits[i];
+          pt.y += scrollSpeed * dt;
+          pt.x += pt.vx * dt;
+          pt.bob += dt * 8;
+          if (pt.x < 32 || pt.x > state.width - 32) pt.vx *= -1;
+
+          const dist = Math.hypot(pt.x - o.x, pt.y - o.y);
+          if (dist < pt.r + 24) {
+            if (state.invulnTimer <= 0) {
+              state.lives -= 1;
+              state.invulnTimer = 1.25;
+              playHitSound();
+              addPopup(o.x, o.y - 34, '🐿️ ПТЬ ПТЬ! -1 ❤️', '#ef4444');
+              o.ptits.splice(i, 1);
+              if (state.lives <= 0) {
+                triggerGameOver(false);
+                return;
+              }
+              continue;
+            }
+          }
+          if (pt.y > state.height + 40) o.ptits.splice(i, 1);
+        }
+
+        // Обновление бутылок с маслом
+        for (let i = o.bottles.length - 1; i >= 0; i--) {
+          const bt = o.bottles[i];
+          bt.y += scrollSpeed * 0.9 * dt;
+          bt.bob += dt * 5;
+          if (Math.hypot(bt.x - o.x, bt.y - o.y) < bt.r + 26) {
+            o.boostTimer = 3.5;
+            state.score += 5;
+            playSleighBell();
+            addPopup(o.x, o.y - 34, '🍾 МАСЛО! УСКОРЕНИЕ!', '#fde047');
+            o.bottles.splice(i, 1);
+            continue;
+          }
+          if (bt.y > state.height + 40) o.bottles.splice(i, 1);
+        }
+
+        // Обновление орды пть пть с битами (НУЖНО ИХ СБИВАТЬ пузом!)
+        if (o.hordeActive) {
+          for (let i = o.hordeGuys.length - 1; i >= 0; i--) {
+            const hg = o.hordeGuys[i];
+            hg.y += (120 * o.speedMult) * dt;
+            hg.bob += dt * 9;
+
+            // Сбиваем пузом!
+            if (Math.hypot(hg.x - o.x, hg.y - o.y) < hg.r + 30) {
+              state.score += 4;
+              state.elo += 2;
+              state.runEloDelta += 2;
+              playBowlingHit();
+              addPopup(hg.x, hg.y - 16, '💥 СБИТ!', '#4ade80');
+              for (let p = 0; p < 10; p++) {
+                state.particles.push({
+                  x: hg.x, y: hg.y,
+                  vx: (Math.random() - 0.5) * 260, vy: -120 - Math.random() * 140,
+                  life: 0.45, maxLife: 0.45, size: 4, color: '#fbbf24'
+                });
+              }
+              o.hordeGuys.splice(i, 1);
+              continue;
+            }
+
+            // Если пропустил пть пть с битой мимо себя -> -1 ❤️
+            if (hg.y > state.height + 24) {
+              state.lives -= 1;
+              playHitSound();
+              addPopup(hg.x, state.height - 40, '🏏 ПРОПУСТИЛ ПТЬ ПТЬ! -1 ❤️', '#ef4444');
+              o.hordeGuys.splice(i, 1);
+              if (state.lives <= 0) {
+                triggerGameOver(false);
+                return;
+              }
+            }
+          }
+
+          // Когда всю орду сбили — продолжаем катиться быстрее и сложнее!
+          if (o.hordeGuys.length === 0) {
+            o.hordeActive = false;
+            o.nextHordeScore = Math.floor(state.score) + 50;
+            o.hordeCountBase = Math.min(16, o.hordeCountBase + 2);
+            o.speedMult = Math.min(2.2, o.speedMult + 0.14);
+            state.elo += 8;
+            state.runEloDelta += 8;
+            playWinSound();
+            addPopup(state.width / 2, state.height * 0.4, '🔥 ОРДА СБИТА! КАТИМСЯ БЫСТРЕЕ!', '#38bdf8');
+          }
+        }
+      }
+
       function updateStairs(dt) {
         const isWalking = state.stairsWalking || state.keys.up;
-        const speed = isWalking ? (0.48 + Math.min(0.32, state.distance * 0.00015)) : 0;
+        const speed = isWalking ? ((0.48 + Math.min(0.32, state.distance * 0.00015)) * (state.santaBuffTimer > 0 ? 1.4 : 1.0)) : 0;
         if (isWalking) {
           state.distance += speed * 400 * dt;
           state.score += speed * 45 * dt;
@@ -1399,7 +1671,7 @@
           if (c.x + c.w < -20) c.x = state.width + 40;
         });
 
-        const currentSpeed = state.speed + Math.min(180, state.distance * 0.008);
+        const currentSpeed = (state.speed + Math.min(180, state.distance * 0.008)) * (state.santaBuffTimer > 0 ? 1.45 : 1.0);
         state.distance += currentSpeed * dt;
         state.score += (currentSpeed * dt) * 0.04;
 
@@ -1757,6 +2029,40 @@
         if (state.mode !== 'playing') return;
 
         if (state.invulnTimer > 0) state.invulnTimer -= dt;
+        if (state.santaBuffTimer > 0) state.santaBuffTimer -= dt;
+
+        // Дед Мороз прилетает каждые 15 секунд и даёт подарок (5с ускорения + 5с невосприимчивости)
+        if (!state.santa.active) {
+          state.santa.timer -= dt;
+          if (state.santa.timer <= 0) {
+            state.santa.active = true;
+            state.santa.x = -80;
+            state.santa.y = 58;
+            state.santa.giftGiven = false;
+            playSleighBell();
+          }
+        } else {
+          state.santa.x += 340 * dt;
+          if (!state.santa.giftGiven && state.santa.x >= state.width * 0.45) {
+            state.santa.giftGiven = true;
+            state.santaBuffTimer = 5.0;
+            state.invulnTimer = Math.max(state.invulnTimer, 5.0);
+            playWinSound();
+            addPopup(state.width / 2, state.height * 0.28, '🎅🎁 ПОДАРОК! +5с УСКОРЕНИЕ И ЩИТ!', '#fde047');
+            for (let p = 0; p < 18; p++) {
+              state.particles.push({
+                x: state.santa.x, y: state.santa.y + 18,
+                vx: (Math.random() - 0.5) * 240, vy: 60 + Math.random() * 140,
+                life: 0.7, maxLife: 0.7, size: 4.5,
+                color: p % 2 === 0 ? '#ef4444' : '#fde047'
+              });
+            }
+          }
+          if (state.santa.x > state.width + 100) {
+            state.santa.active = false;
+            state.santa.timer = 15.0;
+          }
+        }
         if (state.comboTimer > 0) {
           state.comboTimer -= dt;
           if (state.comboTimer <= 0) state.combo = 0;
@@ -1771,6 +2077,8 @@
 
         if (state.gameType === 'jungle') {
           updateJungle(dt);
+        } else if (state.gameType === 'oil') {
+          updateOil(dt);
         } else if (state.gameType === 'stairs') {
           updateStairs(dt);
         } else {
@@ -2516,6 +2824,40 @@
           ctx.restore();
         }
 
+        // Ноги Егора от 1-го лица внизу экрана!
+        if (state.mode === 'playing') {
+          const isWalk = state.stairsWalking || state.keys.up;
+          const leftStep = isWalk ? Math.sin(state.stairsPhase) * 14 : 0;
+          const rightStep = isWalk ? -Math.sin(state.stairsPhase) * 14 : 0;
+          const jumpLift = state.stairsJumpY * 0.55;
+
+          ctx.save();
+          // Левая нога (джинсы + кроссовок)
+          ctx.fillStyle = '#1e3a8a';
+          ctx.beginPath();
+          ctx.roundRect(vx - 54, h - 54 + leftStep - jumpLift, 32, 65, 10);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.ellipse(vx - 38, h - 42 + leftStep - jumpLift, 18, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(vx - 52, h - 38 + leftStep - jumpLift, 28, 4);
+
+          // Правая нога (джинсы + кроссовок)
+          ctx.fillStyle = '#1e3a8a';
+          ctx.beginPath();
+          ctx.roundRect(vx + 22, h - 54 + rightStep - jumpLift, 32, 65, 10);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.ellipse(vx + 38, h - 42 + rightStep - jumpLift, 18, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(vx + 24, h - 38 + rightStep - jumpLift, 28, 4);
+          ctx.restore();
+        }
+
         // Кат-сцена в 1-м лице: Егор упал, сверху подходит мужик с битой и бьёт!
         if (state.mode === 'bat_cutscene') {
           const progress = Math.min(1, state.batCutscene.timer / 0.7);
@@ -2555,13 +2897,211 @@
         ctx.restore();
       }
 
+      function drawChipmunk(x, y, r, bob, withBat) {
+        ctx.save();
+        ctx.translate(x, y + Math.sin(bob) * 3);
+
+        // Пушистый хвост
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.65, -r * 0.3, r * 0.55, r * 0.3, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Тело бурундука
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Полоски бурундука на спине
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-4, -r * 0.6); ctx.lineTo(-4, r * 0.5);
+        ctx.moveTo(4, -r * 0.6); ctx.lineTo(4, r * 0.5);
+        ctx.stroke();
+
+        // Ушки и глазки
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath();
+        ctx.arc(-r * 0.55, -r * 0.7, r * 0.28, 0, Math.PI * 2);
+        ctx.arc(r * 0.55, -r * 0.7, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-5, 3, 2.2, 0, Math.PI * 2);
+        ctx.arc(5, 3, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (withBat) {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(r * 0.7, 2);
+          ctx.lineTo(r * 1.4, -r * 0.7);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = withBat ? '#fca5a5' : '#fde68a';
+        ctx.font = '800 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(withBat ? 'пть пть 🏏' : 'пть пть', 0, -r - 8);
+        ctx.restore();
+      }
+
+      function drawOilScene() {
+        const w = state.width;
+        const h = state.height;
+        const o = state.oil;
+
+        // Зимне-масляный фон сверху
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Заснеженные обочины
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 0, 28, h);
+        ctx.fillRect(w - 28, 0, 28, h);
+
+        // Скользкая дорожка из масла
+        const roadGrad = ctx.createLinearGradient(0, 0, w, 0);
+        roadGrad.addColorStop(0, '#854d0e');
+        roadGrad.addColorStop(0.5, '#ca8a04');
+        roadGrad.addColorStop(1, '#854d0e');
+        ctx.fillStyle = roadGrad;
+        ctx.fillRect(28, 0, w - 56, h);
+
+        // Блики на масле, бегущие вверх-вниз (ощущение скорости)
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.22)';
+        const offset = (state.distance) % 90;
+        for (let y = -90 + offset; y < h + 90; y += 90) {
+          ctx.beginPath();
+          ctx.ellipse(w * 0.3, y, 22, 8, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(w * 0.7, y + 40, 26, 9, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // След от пуза Егора
+        o.trail.forEach(t => {
+          ctx.fillStyle = o.boostTimer > 0 ? `rgba(253, 224, 71, ${t.life})` : `rgba(250, 204, 21, ${t.life * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Бутылки с маслом
+        o.bottles.forEach(bt => {
+          ctx.save();
+          ctx.translate(bt.x, bt.y + Math.sin(bt.bob) * 4);
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '24px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🍾', 0, 0);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '800 10px Inter, sans-serif';
+          ctx.fillText('МАСЛО', 0, -22);
+          ctx.restore();
+        });
+
+        // Обычные бурундуки "пть пть"
+        o.ptits.forEach(pt => drawChipmunk(pt.x, pt.y, pt.r, pt.bob, false));
+
+        // Орда "пть пть" с битами
+        o.hordeGuys.forEach(hg => drawChipmunk(hg.x, hg.y, hg.r, hg.bob, true));
+
+        // Егор с большим пузом катится на животе (вид сверху!)
+        ctx.save();
+        if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 14) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        ctx.translate(o.x, o.y);
+
+        // Ноги сзади
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-10, 18); ctx.lineTo(-14, 34);
+        ctx.moveTo(10, 18); ctx.lineTo(14, 34);
+        ctx.stroke();
+
+        // Большое пузо (широкий овал в красном худи)
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = o.boostTimer > 0 ? '#fde047' : '#991b1b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 29, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Руки вперёд
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(-22, -8); ctx.lineTo(-18, -28);
+        ctx.moveTo(22, -8); ctx.lineTo(18, -28);
+        ctx.stroke();
+
+        // Голова с шапкой (вид сверху)
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(0, -20, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(0, -18, 10, 0, Math.PI);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
       function draw() {
         if (state.gameType === 'jungle') {
           drawJungleScene();
+        } else if (state.gameType === 'oil') {
+          drawOilScene();
         } else if (state.gameType === 'stairs') {
           drawStairsScene();
         } else {
           drawRunnerScene();
+        }
+
+        if (state.santa.active) {
+          ctx.save();
+          const sy = state.santa.y + Math.sin(state.santa.x * 0.03) * 8;
+          ctx.font = '32px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎅🛷', state.santa.x, sy);
+          if (!state.santa.giftGiven) {
+            ctx.font = '20px Inter, sans-serif';
+            ctx.fillText('🎁', state.santa.x - 10, sy + 24);
+          }
+          ctx.restore();
+        }
+
+        if (state.santaBuffTimer > 0 && state.mode === 'playing') {
+          ctx.save();
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.2)';
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(state.width / 2 - 115, state.height - 34, 230, 24, 12);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`🎁 ЩИТ + УСКОРЕНИЕ: ${state.santaBuffTimer.toFixed(1)}с`, state.width / 2, state.height - 22);
+          ctx.restore();
         }
 
         ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
@@ -2608,27 +3148,9 @@
         state.rafId = requestAnimationFrame(loop);
       }
 
-      // Mode selection: 1st tap selects, 2nd tap (or dblclick) enters & starts!
-      let lastCardTapTime = 0;
-      let lastCardTapped = null;
+      // Mode selection: 1 click / tap immediately starts that mode!
       modeCards.forEach(card => {
         card.addEventListener('click', () => {
-          const now = performance.now();
-          const sameCard = lastCardTapped === card;
-          const isDouble = sameCard && (now - lastCardTapTime) < 420;
-          lastCardTapTime = now;
-          lastCardTapped = card;
-
-          state.gameType = card.dataset.mode;
-          updateModeSelectorUI();
-          resizeCanvas();
-
-          if (isDouble) {
-            lastCardTapTime = 0;
-            startGame();
-          }
-        });
-        card.addEventListener('dblclick', () => {
           state.gameType = card.dataset.mode;
           updateModeSelectorUI();
           resizeCanvas();
@@ -2740,6 +3262,10 @@
       canvas.addEventListener('pointermove', (e) => {
         if (!swipe.active || state.mode !== 'playing') return;
         updatePointerPos(e);
+        if (state.gameType === 'oil') {
+          state.oil.x = Math.max(42, Math.min(state.width - 42, state.pointer.x));
+          return;
+        }
         const dx = state.pointer.x - swipe.startX;
         const dy = state.pointer.y - swipe.startY;
 
@@ -2845,6 +3371,7 @@
         renderCollectionGrid();
         updateHUD();
         startMusicLoop();
+        changelogModal.classList.remove('hidden');
         if (state.rafId) cancelAnimationFrame(state.rafId);
         state.rafId = requestAnimationFrame(loop);
       };
