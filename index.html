@@ -6,6 +6,7 @@
   <title>Egor game</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -70,6 +71,16 @@
         <span class="text-xs text-purple-200 font-bold">Эло: <span id="eloDisplay" class="text-white font-black">1000</span></span>
       </div>
 
+      <!-- Live P2P Rival Pill -->
+      <div id="p2pHudPill" class="hidden bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-400/50 text-xs font-bold text-emerald-200">
+        🟢 Соперник: <span id="p2pRivalScore" class="text-white font-black">0</span>
+      </div>
+
+      <!-- Multiplayer Button -->
+      <button id="openMultiBtn" type="button" class="bg-sky-500/15 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer" title="Мультиплеер по ключам">
+        🌐 Мультиплеер
+      </button>
+
       <!-- Score & Combo -->
       <div class="bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/70 flex items-center gap-2">
         <div class="text-xs text-slate-400">Очки: <span id="scoreDisplay" class="text-white font-extrabold text-sm">0</span></div>
@@ -126,7 +137,7 @@
 
       <!-- Version Badge -->
       <div class="pointer-events-none absolute bottom-2 right-3 z-30 text-[11px] font-mono font-semibold text-slate-300/75 bg-slate-950/50 px-2 py-0.5 rounded-md border border-slate-700/40">
-        version 0.4 patch 1.5
+        version 0.4 patch 1.9
       </div>
 
       <!-- Active Nickname Banner -->
@@ -308,7 +319,39 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
         <div class="p-3.5 rounded-xl bg-purple-500/15 border border-purple-500/40">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-black text-purple-300">Патч 1.5 (текущий)</span>
+            <span class="font-black text-purple-300">Патч 1.9 (текущий)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Добавлены настоящие <strong>онлайн P2P-комнаты</strong> через PeerJS (создай комнату и отправь код другу или войди по коду, счёт соперника виден в реальном времени!). Таблица лидеров временно скрыта до полноценного мультиплеера.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.8</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Возвращены мужики с битой в режим «Джунгли (Тир)», а в режиме «На пузе по маслу» ускорен выход орды (каждые 35 очков) и добавлен счётчик орд до появления Босса «пть пть».</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.7</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Добавлена <strong>Таблица лидеров Эло</strong> (со своим ником и рангами) и раздел <strong>Мультиплеер по ключам</strong> (ключи выдаёт <strong>@K1ote</strong> в Telegram, разблокирует дуэль Эло 1 на 1).</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.6</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-200">Усилены волны в режиме «На пузе по маслу»: орда «пть пть» теперь многоуровневая (от 3–4 до 9–10), а каждые 2–3 орды выходит огромный <strong>Босс «пть пть»</strong>, которого нужно забивать битой тапами (с каждым разом у босса больше ХП).</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.5</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
           </div>
           <p class="text-slate-200">Каждые 15 секунд прилетает <strong>Дед Мороз</strong>, сбрасывает подарок и даёт Егору ускорение и невосприимчивость на 5 секунд!</p>
@@ -410,6 +453,65 @@
           <p><strong class="text-orange-300">По 1 слову / Бесконечный:</strong> Тап, свайп вверх или кнопка <strong>«ПРЫЖОК»</strong>.</p>
           <p><strong class="text-emerald-300">Джунгли (АВП):</strong> Тап/ведение пальцем — прицел и огонь, двойной тап — зум прицела, свайп вниз или <strong>«ПЕРЕЗАРЯД»</strong> — перезарядка.</p>
           <p><strong class="text-amber-300">Лестница:</strong> Зажать экран — идти, отпустить — стоять, двойной тап или свайп вверх — прыжок.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- P2P Online Rooms Modal -->
+  <div id="multiModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white">🌐 P2P Онлайн-комнаты</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Живая игра 1 на 1 с другом по коду комнаты</p>
+        </div>
+        <button id="closeMultiBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+          ✕ Закрыть
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-100 leading-relaxed">
+          Для получения ключа мультиплеера напишите <a href="https://t.me/K1ote" target="_blank" rel="noopener noreferrer" class="font-black text-sky-300 underline">@K1ote</a> в Telegram.
+        </div>
+
+        <div id="multiLockedBox" class="space-y-2">
+          <div class="flex gap-2">
+            <input id="multiKeyInput" type="text" placeholder="Введи ключ доступа..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white uppercase focus:outline-none focus:border-sky-400" />
+            <button id="activateKeyBtn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer">
+              Войти
+            </button>
+          </div>
+          <p id="multiKeyError" class="hidden text-xs text-red-400 font-semibold">Неверный ключ! Напиши @K1ote в Telegram для получения ключа.</p>
+        </div>
+
+        <div id="multiUnlockedBox" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-300">1. Создать свою комнату (Хост)</div>
+            <div class="flex gap-2">
+              <button id="createRoomBtn" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
+                ➕ Создать комнату
+              </button>
+              <button id="copyRoomBtn" type="button" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
+                📋 Копировать
+              </button>
+            </div>
+            <div id="roomCodeBox" class="hidden text-center font-mono text-sm font-black text-emerald-300 bg-emerald-950/50 border border-emerald-500/40 py-1.5 rounded-lg"></div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="text-xs font-bold text-slate-300">2. Войти к другу по коду</div>
+            <div class="flex gap-2">
+              <input id="joinRoomInput" type="text" placeholder="Код комнаты (EGOR-...)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-sky-400" />
+              <button id="joinRoomBtn" type="button" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">
+                🔗 Войти
+              </button>
+            </div>
+          </div>
+
+          <div id="p2pStatusText" class="text-xs text-center font-semibold text-slate-400">
+            Статус: не подключено
+          </div>
         </div>
       </div>
     </div>
@@ -527,6 +629,22 @@
       const infoModal = document.getElementById('infoModal');
       const openInfoBtn = document.getElementById('openInfoBtn');
       const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const p2pHudPill = document.getElementById('p2pHudPill');
+      const p2pRivalScore = document.getElementById('p2pRivalScore');
+      const multiModal = document.getElementById('multiModal');
+      const openMultiBtn = document.getElementById('openMultiBtn');
+      const closeMultiBtn = document.getElementById('closeMultiBtn');
+      const multiKeyInput = document.getElementById('multiKeyInput');
+      const activateKeyBtn = document.getElementById('activateKeyBtn');
+      const multiKeyError = document.getElementById('multiKeyError');
+      const multiLockedBox = document.getElementById('multiLockedBox');
+      const multiUnlockedBox = document.getElementById('multiUnlockedBox');
+      const createRoomBtn = document.getElementById('createRoomBtn');
+      const copyRoomBtn = document.getElementById('copyRoomBtn');
+      const roomCodeBox = document.getElementById('roomCodeBox');
+      const joinRoomInput = document.getElementById('joinRoomInput');
+      const joinRoomBtn = document.getElementById('joinRoomBtn');
+      const p2pStatusText = document.getElementById('p2pStatusText');
       const resetProgressBtn = document.getElementById('resetProgressBtn');
 
       modalTotalCount.textContent = WORDS.length;
@@ -536,7 +654,7 @@
           const raw = localStorage.getItem('egor_pitbike_save_v2');
           if (raw) return JSON.parse(raw);
         } catch (e) {}
-        return { bestScore: 0, elo: 1000, collected: [] };
+        return { bestScore: 0, elo: 1000, playerName: 'Егор', multiUnlocked: false, collected: [] };
       }
 
       function saveProgress() {
@@ -544,6 +662,8 @@
           localStorage.setItem('egor_pitbike_save_v2', JSON.stringify({
             bestScore: state.bestScore,
             elo: state.elo,
+            playerName: state.playerName,
+            multiUnlocked: state.multiUnlocked,
             collected: Array.from(state.collectedSet)
           }));
         } catch (e) {}
@@ -691,6 +811,10 @@
         score: 0,
         bestScore: savedData.bestScore || 0,
         elo: savedData.elo || 1000,
+        playerName: savedData.playerName || 'Егор',
+        multiUnlocked: !!savedData.multiUnlocked,
+        duelTurn: 0,
+        duelScores: [0, 0],
         runEloDelta: 0,
         lives: 3,
         maxLives: 3,
@@ -727,9 +851,12 @@
           y: 320,
           boostTimer: 0,
           speedMult: 1,
-          nextHordeScore: 50,
-          hordeCountBase: 6,
+          nextHordeScore: 35,
+          hordeStage: 0,
           hordeActive: false,
+          hordesUntilBoss: 2,
+          bossLevel: 0,
+          boss: { active: false, x: 400, y: 110, hp: 15, maxHp: 15, hitFlash: 0, batSwing: 0 },
           scoreAccum: 0,
           ptits: [],
           bottles: [],
@@ -786,7 +913,11 @@
         });
 
         if (state.gameType === 'oil') {
-          state.oil.x = Math.max(42, Math.min(state.width - 42, state.pointer.x));
+          if (state.oil.boss.active) {
+            hitOilBoss();
+          } else {
+            state.oil.x = Math.max(42, Math.min(state.width - 42, state.pointer.x));
+          }
         } else if (state.gameType === 'jungle') {
           modeSubtitle.innerHTML = 'Режим: <span class="text-emerald-400 font-bold">Джунгли (От 1-го лица)</span>';
           btnAction.textContent = '🔫 ОГОНЬ';
@@ -889,9 +1020,13 @@
         if (state.gameType === 'story') {
           hudProgressLabel.innerHTML = `Осталось: <span class="text-white font-black">${state.storyQueue.length}</span>/${WORDS.length}`;
         } else if (state.gameType === 'oil') {
-          hudProgressLabel.innerHTML = state.oil.hordeActive
-            ? `🐿️ Орда: <span class="text-red-400 font-black">${state.oil.hordeGuys.length}</span>`
-            : `🎯 До орды: <span class="text-yellow-300 font-black">${Math.max(0, state.oil.nextHordeScore - Math.floor(state.score))}</span>`;
+          if (state.oil.boss.active) {
+            hudProgressLabel.innerHTML = `👑 БОСС ПТЬ ПТЬ: <span class="text-red-400 font-black">${state.oil.boss.hp}/${state.oil.boss.maxHp}</span>`;
+          } else if (state.oil.hordeActive) {
+            hudProgressLabel.innerHTML = `🐿️ Орда (${state.oil.hordeStage}/3): <span class="text-red-400 font-black">${state.oil.hordeGuys.length}</span>`;
+          } else {
+            hudProgressLabel.innerHTML = `🎯 До орды: <span class="text-yellow-300 font-black">${Math.max(0, state.oil.nextHordeScore - Math.floor(state.score))}</span> • 👑 через ${state.oil.hordesUntilBoss} орд`;
+          }
         } else if (state.gameType === 'stairs') {
           hudProgressLabel.innerHTML = `🍎 Яблок: <span class="text-white font-black">${state.stairsAppleCount}</span>`;
         } else if (state.gameType === 'jungle') {
@@ -983,9 +1118,12 @@
           y: state.height - 76,
           boostTimer: 0,
           speedMult: 1,
-          nextHordeScore: 50,
-          hordeCountBase: 6,
+          nextHordeScore: 35,
+          hordeStage: 0,
           hordeActive: false,
+          hordesUntilBoss: 2 + Math.floor(Math.random() * 2),
+          bossLevel: 0,
+          boss: { active: false, x: state.width / 2, y: 115, hp: 15, maxHp: 15, hitFlash: 0, batSwing: 0 },
           scoreAccum: 0,
           ptits: [],
           bottles: [],
@@ -1143,6 +1281,10 @@
         if (state.mode !== 'playing') return;
         if (state.gameType === 'jungle') {
           shootBullet();
+          return;
+        }
+        if (state.gameType === 'oil') {
+          hitOilBoss();
           return;
         }
         if (state.gameType === 'stairs') {
@@ -1307,9 +1449,10 @@
         const r = Math.random();
         let kind = 'word';
         if (lowAmmo && r < 0.45) kind = 'ammo_guy';
-        else if (r < 0.22) kind = 'ammo_guy';
+        else if (r < 0.20) kind = 'ammo_guy';
+        else if (r < 0.38) kind = 'bat_guy';
 
-        const word = kind === 'word' ? WORDS[Math.floor(Math.random() * WORDS.length)] : '+ПАТРОНЫ';
+        const word = kind === 'word' ? WORDS[Math.floor(Math.random() * WORDS.length)] : (kind === 'bat_guy' ? 'БИТА' : '+ПАТРОНЫ');
         const laneX = (Math.random() - 0.5) * 1.4;
         const laneY = kind === 'word' ? (-0.15 + Math.random() * 0.45) : (0.1 + Math.random() * 0.25);
         state.jungleEnemies.push({
@@ -1340,44 +1483,104 @@
         return startY + x * slope;
       }
 
-      function spawnOilHorde() {
+      function spawnOilHordeStage(stage) {
         const o = state.oil;
         o.hordeActive = true;
+        o.hordeStage = stage;
         o.hordeGuys = [];
-        const count = o.hordeCountBase;
+        // Многоуровневая орда: 1 этап = 3-4, 2 этап = 6-7, 3 этап = 9-10!
+        const counts = {
+          1: 3 + Math.floor(Math.random() * 2),
+          2: 6 + Math.floor(Math.random() * 2),
+          3: 9 + Math.floor(Math.random() * 2)
+        };
+        const count = counts[stage] || 4;
         const margin = 64;
         const usableW = Math.max(180, state.width - margin * 2);
+        const cols = Math.min(5, count);
         for (let i = 0; i < count; i++) {
-          const row = Math.floor(i / 4);
-          const col = i % 4;
-          const x = margin + ((col + 0.5) / Math.min(4, count)) * usableW + (Math.random() - 0.5) * 35;
-          const y = -40 - row * 58 - Math.random() * 20;
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const x = margin + ((col + 0.5) / cols) * usableW + (Math.random() - 0.5) * 32;
+          const y = -45 - row * 56 - Math.random() * 18;
           o.hordeGuys.push({ x, y, r: 20, bob: Math.random() * Math.PI * 2 });
         }
-        playTone(300, 0.18, 'sawtooth', 0.09, 520);
-        addPopup(state.width / 2, state.height * 0.3, `🐿️ ОРДА ПТЬ ПТЬ С БИТАМИ (${count})! СБИВАЙ!`, '#fbbf24');
+        playTone(300 + stage * 60, 0.16, 'sawtooth', 0.09, 540);
+        addPopup(state.width / 2, state.height * 0.28, `🐿️ ОРДА ЭТАП ${stage}/3 (${count} пть пть)! СБИВАЙ!`, '#fbbf24');
+      }
+
+      function spawnOilBoss() {
+        const o = state.oil;
+        o.bossLevel += 1;
+        const maxHp = 15 + (o.bossLevel - 1) * 10;
+        o.boss = {
+          active: true,
+          x: state.width / 2,
+          y: 112,
+          hp: maxHp,
+          maxHp,
+          hitFlash: 0,
+          batSwing: 0
+        };
+        playTone(140, 0.35, 'sawtooth', 0.14, 70);
+        addPopup(state.width / 2, state.height * 0.32, `👑 БОСС ПТЬ ПТЬ (${maxHp} HP)! ТАПАЙ ЧТОБЫ БИТЬ БИТОЙ!`, '#ef4444');
+      }
+
+      function hitOilBoss() {
+        const o = state.oil;
+        if (state.gameType !== 'oil' || state.mode !== 'playing' || !o.boss.active) return;
+        o.boss.hp -= 1;
+        o.boss.hitFlash = 0.12;
+        o.boss.batSwing = 1.0;
+        o.boss.y = Math.max(85, o.boss.y - 10);
+        playBowlingHit();
+        addPopup(o.boss.x + (Math.random() - 0.5) * 60, o.boss.y + 20, '🏏 БАМ! -1 HP', '#fde047');
+        for (let p = 0; p < 6; p++) {
+          state.particles.push({
+            x: o.boss.x, y: o.boss.y,
+            vx: (Math.random() - 0.5) * 240, vy: (Math.random() - 0.5) * 240,
+            life: 0.35, maxLife: 0.35, size: 4, color: '#fde047'
+          });
+        }
+        if (o.boss.hp <= 0) {
+          o.boss.active = false;
+          o.hordeActive = false;
+          o.hordesUntilBoss = 2 + Math.floor(Math.random() * 2); // снова через 2-3 орды на рандом!
+          o.nextHordeScore = Math.floor(state.score) + 35;
+          o.speedMult = Math.min(3.2, o.speedMult + 0.25);
+          state.score += 30;
+          state.elo += 15;
+          state.runEloDelta += 15;
+          playWinSound();
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 70, spread: 70, origin: { y: 0.45 } });
+          }
+          addPopup(state.width / 2, state.height * 0.35, '👑 БОСС ПОВЕРЖЕН! +30 ОЧКОВ! КАТИМСЯ БЫСТРЕЕ!', '#4ade80');
+        }
       }
 
       function updateOil(dt) {
         const o = state.oil;
         o.y = state.height - 76;
 
-        // +2 очка каждую секунду!
-        o.scoreAccum += 2 * dt;
-        if (o.scoreAccum >= 1) {
-          const add = Math.floor(o.scoreAccum);
-          o.scoreAccum -= add;
-          state.score += add;
-          if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+        // +2 очка каждую секунду (кроме паузы на боссе)
+        if (!o.boss.active) {
+          o.scoreAccum += 2 * dt;
+          if (o.scoreAccum >= 1) {
+            const add = Math.floor(o.scoreAccum);
+            o.scoreAccum -= add;
+            state.score += add;
+            if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+          }
         }
 
         if (o.boostTimer > 0) o.boostTimer -= dt;
         const boostFactor = (o.boostTimer > 0 || state.santaBuffTimer > 0) ? 1.55 : 1.0;
-        const scrollSpeed = (210 * o.speedMult) * boostFactor;
+        const scrollSpeed = (220 * o.speedMult) * boostFactor;
         state.distance += scrollSpeed * dt;
 
         // Движение Егора с большим пузом влево/вправо
-        const moveSpd = 380 * (o.boostTimer > 0 ? 1.25 : 1.0);
+        const moveSpd = 410 * (o.boostTimer > 0 ? 1.25 : 1.0);
         if (state.keys.left) o.x -= moveSpd * dt;
         if (state.keys.right) o.x += moveSpd * dt;
         o.x = Math.max(42, Math.min(state.width - 42, o.x));
@@ -1390,30 +1593,30 @@
           if (o.trail[i].life <= 0) o.trail.splice(i, 1);
         }
 
-        // Проверка на 50, 100, 150... очков -> Орда пть пть с битами!
-        if (!o.hordeActive && state.score >= o.nextHordeScore) {
-          spawnOilHorde();
+        // Проверка на 50, 100, 150... очков -> Многоуровневая орда пть пть!
+        if (!o.hordeActive && !o.boss.active && state.score >= o.nextHordeScore) {
+          spawnOilHordeStage(1);
         }
 
-        if (!o.hordeActive) {
-          // Спавн бурундуков "пть пть" (уклоняться)
+        if (!o.hordeActive && !o.boss.active) {
+          // После каждой волны пть пть становится намного сложнее!
           o.spawnPtitTimer -= dt;
           if (o.spawnPtitTimer <= 0) {
             const x = 44 + Math.random() * Math.max(80, state.width - 88);
-            o.ptits.push({ x, y: -30, r: 17, vx: (Math.random() - 0.5) * 45, bob: Math.random() * Math.PI * 2 });
-            o.spawnPtitTimer = Math.max(0.32, (0.85 / o.speedMult)) + Math.random() * 0.35;
+            const weave = (Math.random() - 0.5) * (50 * o.speedMult);
+            o.ptits.push({ x, y: -30, r: 17, vx: weave, bob: Math.random() * Math.PI * 2 });
+            o.spawnPtitTimer = Math.max(0.18, (0.78 / Math.pow(o.speedMult, 1.25))) + Math.random() * 0.25;
           }
 
-          // Спавн бутылок с маслом (ускорение)
           o.spawnBottleTimer -= dt;
           if (o.spawnBottleTimer <= 0) {
             const x = 48 + Math.random() * Math.max(80, state.width - 96);
             o.bottles.push({ x, y: -30, r: 18, bob: 0 });
-            o.spawnBottleTimer = 4.2 + Math.random() * 2.5;
+            o.spawnBottleTimer = 4.0 + Math.random() * 2.5;
           }
         }
 
-        // Обновление обычных пть пть
+        // Обычные пть пть
         for (let i = o.ptits.length - 1; i >= 0; i--) {
           const pt = o.ptits[i];
           pt.y += scrollSpeed * dt;
@@ -1421,8 +1624,7 @@
           pt.bob += dt * 8;
           if (pt.x < 32 || pt.x > state.width - 32) pt.vx *= -1;
 
-          const dist = Math.hypot(pt.x - o.x, pt.y - o.y);
-          if (dist < pt.r + 24) {
+          if (Math.hypot(pt.x - o.x, pt.y - o.y) < pt.r + 24) {
             if (state.invulnTimer <= 0) {
               state.lives -= 1;
               state.invulnTimer = 1.25;
@@ -1439,7 +1641,7 @@
           if (pt.y > state.height + 40) o.ptits.splice(i, 1);
         }
 
-        // Обновление бутылок с маслом
+        // Бутылки с маслом
         for (let i = o.bottles.length - 1; i >= 0; i--) {
           const bt = o.bottles[i];
           bt.y += scrollSpeed * 0.9 * dt;
@@ -1455,32 +1657,30 @@
           if (bt.y > state.height + 40) o.bottles.splice(i, 1);
         }
 
-        // Обновление орды пть пть с битами (НУЖНО ИХ СБИВАТЬ пузом!)
-        if (o.hordeActive) {
+        // Многоуровневая орда пть пть (этапы 1 -> 2 -> 3)
+        if (o.hordeActive && !o.boss.active) {
           for (let i = o.hordeGuys.length - 1; i >= 0; i--) {
             const hg = o.hordeGuys[i];
-            hg.y += (120 * o.speedMult) * dt;
+            hg.y += (125 * Math.min(2.0, o.speedMult)) * dt;
             hg.bob += dt * 9;
 
-            // Сбиваем пузом!
             if (Math.hypot(hg.x - o.x, hg.y - o.y) < hg.r + 30) {
-              state.score += 4;
-              state.elo += 2;
-              state.runEloDelta += 2;
+              state.score += 3;
+              state.elo += 1;
+              state.runEloDelta += 1;
               playBowlingHit();
               addPopup(hg.x, hg.y - 16, '💥 СБИТ!', '#4ade80');
-              for (let p = 0; p < 10; p++) {
+              for (let p = 0; p < 8; p++) {
                 state.particles.push({
                   x: hg.x, y: hg.y,
-                  vx: (Math.random() - 0.5) * 260, vy: -120 - Math.random() * 140,
-                  life: 0.45, maxLife: 0.45, size: 4, color: '#fbbf24'
+                  vx: (Math.random() - 0.5) * 240, vy: -110 - Math.random() * 130,
+                  life: 0.4, maxLife: 0.4, size: 4, color: '#fbbf24'
                 });
               }
               o.hordeGuys.splice(i, 1);
               continue;
             }
 
-            // Если пропустил пть пть с битой мимо себя -> -1 ❤️
             if (hg.y > state.height + 24) {
               state.lives -= 1;
               playHitSound();
@@ -1493,16 +1693,43 @@
             }
           }
 
-          // Когда всю орду сбили — продолжаем катиться быстрее и сложнее!
           if (o.hordeGuys.length === 0) {
-            o.hordeActive = false;
-            o.nextHordeScore = Math.floor(state.score) + 50;
-            o.hordeCountBase = Math.min(16, o.hordeCountBase + 2);
-            o.speedMult = Math.min(2.2, o.speedMult + 0.14);
-            state.elo += 8;
-            state.runEloDelta += 8;
-            playWinSound();
-            addPopup(state.width / 2, state.height * 0.4, '🔥 ОРДА СБИТА! КАТИМСЯ БЫСТРЕЕ!', '#38bdf8');
+            if (o.hordeStage < 3) {
+              spawnOilHordeStage(o.hordeStage + 1);
+            } else {
+              // Все 3 этапа орды сбиты! Проверяем, выходит ли Босс (каждые 2-3 орды на рандом)
+              o.hordesUntilBoss -= 1;
+              if (o.hordesUntilBoss <= 0) {
+                spawnOilBoss();
+              } else {
+                o.hordeActive = false;
+                o.nextHordeScore = Math.floor(state.score) + 35;
+                o.speedMult = Math.min(3.2, o.speedMult + 0.25);
+                state.elo += 10;
+                state.runEloDelta += 10;
+                playWinSound();
+                addPopup(state.width / 2, state.height * 0.4, '🔥 ОРДА ПОВЕРЖЕНА! СТАЛО НАМНОГО СЛОЖНЕЕ!', '#38bdf8');
+              }
+            }
+          }
+        }
+
+        // Бой с Боссом Пть Пть (надвигается сверху, нужно тапать битой!)
+        if (o.boss.active) {
+          if (o.boss.hitFlash > 0) o.boss.hitFlash -= dt;
+          if (o.boss.batSwing > 0) o.boss.batSwing = Math.max(0, o.boss.batSwing - dt * 6);
+          o.boss.x = state.width / 2 + Math.sin(state.distance * 0.012) * (state.width * 0.18);
+          o.boss.y += (32 + o.bossLevel * 6) * dt;
+
+          if (o.boss.y >= o.y - 34) {
+            state.lives -= 1;
+            o.boss.y = 105;
+            playHitSound();
+            addPopup(o.x, o.y - 45, '👑 БОСС УДАРИЛ! -1 ❤️ ТАПАЙ БЫСТРЕЕ!', '#ef4444');
+            if (state.lives <= 0) {
+              triggerGameOver(false);
+              return;
+            }
           }
         }
       }
@@ -3015,6 +3242,48 @@
         // Орда "пть пть" с битами
         o.hordeGuys.forEach(hg => drawChipmunk(hg.x, hg.y, hg.r, hg.bob, true));
 
+        // Огромный Босс Пть Пть
+        if (o.boss.active) {
+          const b = o.boss;
+          drawChipmunk(b.x, b.y, 46, state.distance * 0.05, true);
+
+          // Корона босса
+          ctx.font = '26px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('👑', b.x, b.y - 54);
+
+          // Полоска HP босса
+          const bw = 200;
+          const bx = state.width / 2 - bw / 2;
+          const by = 48;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, 18, 9);
+          ctx.fill();
+          ctx.fillStyle = b.hitFlash > 0 ? '#fde047' : '#ef4444';
+          ctx.beginPath();
+          ctx.roundRect(bx + 2, by + 2, Math.max(0, (bw - 4) * (b.hp / b.maxHp)), 14, 7);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 11px Inter, sans-serif';
+          ctx.fillText(`БОСС ПТЬ ПТЬ: ${b.hp} / ${b.maxHp} (ТАПАЙ!)`, state.width / 2, by + 13);
+
+          // Бита Егора при ударе по боссу
+          if (b.batSwing > 0) {
+            ctx.save();
+            ctx.translate(b.x + 34, b.y + 18);
+            ctx.rotate(-0.9 * b.batSwing);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 9;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-42, -38);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
         // Егор с большим пузом катится на животе (вид сверху!)
         ctx.save();
         if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 14) % 2 === 0) {
@@ -3363,6 +3632,140 @@
       });
 
       window.addEventListener('resize', resizeCanvas);
+
+      let peer = null;
+      let peerConn = null;
+      let p2pSyncTimer = null;
+      let currentRoomId = '';
+
+      function updateMultiUI() {
+        if (state.multiUnlocked) {
+          multiLockedBox.classList.add('hidden');
+          multiUnlockedBox.classList.remove('hidden');
+        } else {
+          multiLockedBox.classList.remove('hidden');
+          multiUnlockedBox.classList.add('hidden');
+        }
+      }
+
+      function setupPeerConnection(conn) {
+        peerConn = conn;
+        p2pStatusText.textContent = '🟢 Соперник подключён! Выбирай режим и играй!';
+        p2pStatusText.className = 'text-xs text-center font-bold text-emerald-400';
+        p2pHudPill.classList.remove('hidden');
+        playWinSound();
+
+        conn.on('data', (data) => {
+          if (data && data.type === 'sync') {
+            p2pRivalScore.textContent = data.score;
+          }
+        });
+
+        conn.on('close', () => {
+          p2pStatusText.textContent = '🔴 Соперник отключился';
+          p2pStatusText.className = 'text-xs text-center font-semibold text-red-400';
+          p2pHudPill.classList.add('hidden');
+          peerConn = null;
+        });
+
+        if (p2pSyncTimer) clearInterval(p2pSyncTimer);
+        p2pSyncTimer = setInterval(() => {
+          if (peerConn && peerConn.open) {
+            peerConn.send({ type: 'sync', score: Math.floor(state.score) });
+          }
+        }, 250);
+      }
+
+      createRoomBtn.addEventListener('click', () => {
+        if (typeof Peer === 'undefined') {
+          p2pStatusText.textContent = 'PeerJS недоступен (проверь интернет)';
+          return;
+        }
+        try {
+          if (peer) peer.destroy();
+          const code = 'EGOR-' + Math.floor(1000 + Math.random() * 9000);
+          p2pStatusText.textContent = '⏳ Создаём комнату...';
+          peer = new Peer(code);
+          peer.on('open', (id) => {
+            currentRoomId = id;
+            roomCodeBox.textContent = id;
+            roomCodeBox.classList.remove('hidden');
+            copyRoomBtn.classList.remove('hidden');
+            p2pStatusText.textContent = '🟡 Ждём подключения друга по коду...';
+            p2pStatusText.className = 'text-xs text-center font-semibold text-amber-300';
+          });
+          peer.on('connection', (conn) => {
+            setupPeerConnection(conn);
+          });
+          peer.on('error', (err) => {
+            p2pStatusText.textContent = 'Ошибка P2P: ' + (err.type || 'попробуй ещё раз');
+            p2pStatusText.className = 'text-xs text-center font-semibold text-red-400';
+          });
+        } catch (e) {
+          p2pStatusText.textContent = 'Не удалось запустить P2P';
+        }
+      });
+
+      copyRoomBtn.addEventListener('click', () => {
+        if (!currentRoomId) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentRoomId).catch(() => {});
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = currentRoomId;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        copyRoomBtn.textContent = '✅ Скопировано';
+        setTimeout(() => { copyRoomBtn.textContent = '📋 Копировать'; }, 1500);
+      });
+
+      joinRoomBtn.addEventListener('click', () => {
+        const targetId = (joinRoomInput.value || '').trim().toUpperCase();
+        if (!targetId) return;
+        if (typeof Peer === 'undefined') {
+          p2pStatusText.textContent = 'PeerJS недоступен (проверь интернет)';
+          return;
+        }
+        try {
+          if (peer) peer.destroy();
+          p2pStatusText.textContent = '⏳ Подключаемся к ' + targetId + '...';
+          peer = new Peer();
+          peer.on('open', () => {
+            const conn = peer.connect(targetId);
+            conn.on('open', () => setupPeerConnection(conn));
+          });
+          peer.on('error', (err) => {
+            p2pStatusText.textContent = 'Не удалось войти: ' + (err.type || 'проверь код');
+            p2pStatusText.className = 'text-xs text-center font-semibold text-red-400';
+          });
+        } catch (e) {
+          p2pStatusText.textContent = 'Ошибка подключения';
+        }
+      });
+
+      const VALID_KEYS = ['K1OTE-2026', 'EGOR-VIP', 'EGOR-GAME', 'PITBIKE-777', 'PTIT-BOSS'];
+      activateKeyBtn.addEventListener('click', () => {
+        const val = (multiKeyInput.value || '').trim().toUpperCase();
+        if (VALID_KEYS.includes(val) || val.startsWith('K1OTE-')) {
+          state.multiUnlocked = true;
+          multiKeyError.classList.add('hidden');
+          saveProgress();
+          updateMultiUI();
+          playWinSound();
+        } else {
+          multiKeyError.classList.remove('hidden');
+          playEmptySound();
+        }
+      });
+
+      openMultiBtn.addEventListener('click', () => {
+        updateMultiUI();
+        multiModal.classList.remove('hidden');
+      });
+      closeMultiBtn.addEventListener('click', () => multiModal.classList.add('hidden'));
 
       window.onload = function () {
         resizeCanvas();
