@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Egor game</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .touch-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .touch-btn:active {
+      transform: scale(0.93);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .garland-bulb {
+      animation: twinkle 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+
+  <!-- Top HUD -->
+  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2 z-20">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-lg font-black shadow-lg shadow-orange-500/20">
+        🏍️
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none text-white">
+          EGOR GAME
+        </h1>
+        <p id="modeSubtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium mt-0.5">
+          Режим: <span class="text-orange-400 font-bold">По 1 слову</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+      <!-- Hearts -->
+      <div id="heartsDisplay" class="flex items-center gap-1 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700/70 text-sm" title="Здоровье">
+        ❤️❤️❤️
+      </div>
+
+      <!-- ELO Rating -->
+      <div class="bg-purple-500/15 px-2.5 py-1 rounded-lg border border-purple-500/40 flex items-center gap-1.5" title="Рейтинг Эло">
+        <span class="text-xs">🏆</span>
+        <span class="text-xs text-purple-200 font-bold">Эло: <span id="eloDisplay" class="text-white font-black">1000</span></span>
+      </div>
+
+      <!-- Score & Combo -->
+      <div class="bg-slate-800/80 px-2.5 py-1 rounded-lg border border-slate-700/70 flex items-center gap-2">
+        <div class="text-xs text-slate-400">Очки: <span id="scoreDisplay" class="text-white font-extrabold text-sm">0</span></div>
+        <div id="comboBadge" class="hidden text-[11px] font-black px-1.5 py-0.5 rounded bg-amber-500 text-slate-950">x2</div>
+      </div>
+
+      <!-- Remaining / Collected Progress -->
+      <button id="openCollectionBtn" type="button" class="bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/40 text-orange-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+        <span>🏷️</span>
+        <span id="hudProgressLabel">Осталось: <span id="remainingCount">51</span></span>
+      </button>
+
+      <!-- Back to Menu Button -->
+      <button id="backBtn" type="button" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+        ⬅️ Назад
+      </button>
+
+      <!-- Changelog Button -->
+      <button id="openChangelogBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" title="Лист обновлений и патчей">
+        📜 Патчи
+      </button>
+
+      <!-- Mode Switcher Button -->
+      <button id="switchModeBtn" type="button" class="bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+        🎮 Режим
+      </button>
+
+      <!-- Music Toggle -->
+      <button id="musicBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" title="Музыка">
+        🎵 Музыка
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="soundBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" title="Звук">
+        🔊 Звук
+      </button>
+
+      <!-- Pause Button -->
+      <button id="pauseBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+        ⏸️ Пауза
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Stage -->
+  <main class="flex-1 flex flex-col items-center justify-center p-2 sm:p-4 relative">
+    <div id="stageWrapper" class="relative w-full max-w-5xl h-[58vh] min-h-[360px] max-h-[620px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl bg-slate-900">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Info / Controls Button (top-left) -->
+      <button id="openInfoBtn" type="button" class="absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-slate-950/80 hover:bg-slate-800 border border-slate-600/80 text-sky-300 font-black text-sm flex items-center justify-center shadow-lg transition cursor-pointer" title="Управление (ПК и Телефон)">
+        i
+      </button>
+
+      <!-- Version Badge -->
+      <div class="pointer-events-none absolute bottom-2 right-3 z-30 text-[11px] font-mono font-semibold text-slate-300/75 bg-slate-950/50 px-2 py-0.5 rounded-md border border-slate-700/40">
+        version 0.1 patch 1.3
+      </div>
+
+      <!-- Active Nickname Banner -->
+      <div id="lastCaughtBanner" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 opacity-0 transition-all duration-300 z-10">
+        <div class="bg-slate-950/90 backdrop-blur border-2 border-orange-400 px-4 py-1.5 rounded-full shadow-xl flex items-center gap-2">
+          <span id="bannerPrefix" class="text-xs uppercase tracking-wider text-orange-400 font-bold">Поймано слово:</span>
+          <span id="lastCaughtText" class="text-sm sm:text-base font-black text-white"></span>
+        </div>
+      </div>
+
+      <!-- Ammo & Reload HUD (Jungle FPS) -->
+      <div id="ammoHud" class="hidden pointer-events-none absolute top-3 right-3 z-10 bg-slate-950/80 backdrop-blur px-3 py-1.5 rounded-xl border border-emerald-500/40 text-right">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">🎯 АВП</div>
+        <div id="ammoText" class="text-sm font-black text-white">10 | 20</div>
+        <div id="reloadStatus" class="hidden text-[10px] font-extrabold text-amber-400 animate-pulse">ПЕРЕЗАРЯДКА...</div>
+      </div>
+
+      <!-- Start / Mode Select / Pause / Game Over Overlay -->
+      <div id="overlay" class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-20 overflow-y-auto">
+        <div class="relative max-w-xl w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-6 text-center shadow-2xl my-auto overflow-hidden">
+          <!-- Новогодняя гирлянда -->
+          <div id="menuGarland" class="pointer-events-none flex items-center justify-around px-2 pt-0.5 pb-2 -mt-3 sm:-mt-4 mb-1 border-b border-slate-800/80">
+            <span class="garland-bulb w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]" style="animation-delay:0s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]" style="animation-delay:0.2s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" style="animation-delay:0.4s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" style="animation-delay:0.6s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-pink-500 shadow-[0_0_10px_#ec4899]" style="animation-delay:0.8s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]" style="animation-delay:0.3s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]" style="animation-delay:0.5s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" style="animation-delay:0.7s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]" style="animation-delay:0.9s"></span>
+            <span class="garland-bulb w-3 h-3 rounded-full bg-pink-500 shadow-[0_0_10px_#ec4899]" style="animation-delay:0.1s"></span>
+          </div>
+          <div id="overlayEmoji" class="text-3xl sm:text-4xl mb-1.5">🏍️💨</div>
+          <h2 id="overlayTitle" class="text-xl sm:text-2xl font-black text-white mb-1.5">
+            Egor game
+          </h2>
+          <p id="overlayDesc" class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
+            Нажми <strong>2 раза</strong> на любой режим, чтобы начать! Подсказка по управлению — кнопка <strong class="text-sky-300">i</strong> в левом верхнем углу.
+          </p>
+
+          <!-- Mode Selector Cards -->
+          <div id="modeSelector" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 text-left">
+            <button type="button" data-mode="story" class="mode-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 transition cursor-pointer">
+              <div class="text-base font-black text-white flex items-center gap-1.5">
+                <span>🎯</span><span>По 1 слову</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+                Слова выходят по одному. Когда слова закончатся — Егор победил!
+              </p>
+            </button>
+
+            <button type="button" data-mode="endless" class="mode-card p-3 rounded-xl border-2 border-slate-700 bg-slate-800/70 hover:border-slate-500 transition cursor-pointer">
+              <div class="text-base font-black text-white flex items-center gap-1.5">
+                <span>♾️</span><span>Бесконечный</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+                Бесконечный заезд на питбайке, рост скорости, комбо и рекорд.
+              </p>
+            </button>
+
+            <button type="button" data-mode="jungle" class="mode-card p-3 rounded-xl border-2 border-slate-700 bg-slate-800/70 hover:border-slate-500 transition cursor-pointer">
+              <div class="text-base font-black text-white flex items-center gap-1.5">
+                <span>🌴</span><span>Джунгли (Тир)</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+                АВП от 1-го лица: сбивай слова и стреляй в мужиков с коробками патронов!
+              </p>
+            </button>
+
+            <button type="button" data-mode="stairs" class="mode-card p-3 rounded-xl border-2 border-slate-700 bg-slate-800/70 hover:border-slate-500 transition cursor-pointer">
+              <div class="text-base font-black text-white flex items-center gap-1.5">
+                <span>🪜</span><span>Спуск с лестницы</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-snug">
+                От 1-го лица: зажми чтобы идти, отпусти — стой! Из тёмных просветов перил вылезают подножки (остановись, и она уберётся) и подлетает дрон!
+              </p>
+            </button>
+          </div>
+
+          <div id="overlayStats" class="hidden grid grid-cols-4 gap-2 mb-4 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <div>
+              <div class="text-[11px] text-slate-400">Счёт</div>
+              <div id="finalScore" class="text-sm sm:text-base font-black text-white">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Слова</div>
+              <div id="finalNicks" class="text-sm sm:text-base font-black text-orange-400">0/51</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Эло</div>
+              <div id="finalElo" class="text-sm sm:text-base font-black text-purple-400">1000</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Рекорд</div>
+              <div id="bestScore" class="text-sm sm:text-base font-black text-emerald-400">0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 justify-center">
+            <button id="startBtn" type="button" class="hidden flex-1 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-lg shadow-orange-500/25 transition cursor-pointer text-sm sm:text-base">
+              🚀 Погнали!
+            </button>
+            <button id="overlayBackBtn" type="button" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold py-2.5 px-4 rounded-xl transition cursor-pointer text-sm">
+              ⬅️ Назад в меню
+            </button>
+            <button id="overlayCollectionBtn" type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold py-2.5 px-4 rounded-xl transition cursor-pointer text-sm">
+              🏷️ Список слов
+            </button>
+          </div>
+
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch / On-screen Controls -->
+    <div class="w-full max-w-5xl mt-3 flex items-center justify-between gap-2 sm:gap-3 px-1">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span>Слово:</span>
+        <span id="currentAliasPill" class="px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-orange-300 font-bold">егор</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnReload" type="button" class="hidden touch-btn px-3.5 h-11 sm:h-12 bg-amber-600/90 hover:bg-amber-500 border border-amber-400/50 text-white rounded-xl font-extrabold text-xs sm:text-sm shadow cursor-pointer">🔄 ПЕРЕЗАРЯД</button>
+        <button id="btnAction" type="button" class="touch-btn px-5 sm:px-6 h-11 sm:h-12 bg-orange-500 hover:bg-orange-400 border border-orange-300/50 text-white rounded-xl font-extrabold text-xs sm:text-sm shadow cursor-pointer">⬆️ ПРЫЖОК</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Collection Modal -->
+  <div id="collectionModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white">🏷️ Все слова и погоняла Егора</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Открыто в коллекции: <span id="modalCollectedCount" class="text-orange-400 font-bold">0</span> из <span id="modalTotalCount">51</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resetProgressBtn" type="button" class="text-xs text-slate-400 hover:text-red-400 px-2.5 py-1.5 rounded-lg border border-slate-800 hover:border-red-500/40 transition cursor-pointer">
+            Сбросить
+          </button>
+          <button id="closeCollectionBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+            ✕ Закрыть
+          </button>
+        </div>
+      </div>
+      <div id="collectionGrid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Changelog Modal -->
+  <div id="changelogModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white">📜 Лист обновлений и патчей</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Обновление = новый режим • Патч = музыка и изменение моделек
+          </p>
+        </div>
+        <button id="closeChangelogBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+          ✕ Закрыть
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-xl bg-purple-500/15 border border-purple-500/40">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-purple-300">Патч 1.3 (текущий)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-300">Добавлена зимняя атмосфера со снегом, новогодняя гирлянда в главном меню, а время сканирования дрона сокращено до 3 секунд.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.2</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/30 text-purple-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-300">Убрана кнопка «Погнали» — вход в режим двойным нажатием на карточку. Убрана инструкция из меню, добавлена кнопка <strong>i</strong> с управлением для ПК и телефона. Хилка заменена на «Тутло мӑйӑр».</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.1</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-300">Игра переименована в <strong>Egor game</strong>, добавлен лист обновлений и патчей, обновлены модельки и интерфейс.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-cyan-300">Патч 1.0 (fix 1)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 font-bold">Патч</span>
+          </div>
+          <p class="text-slate-300">Добавлена 8-битная музыка, моделька пистолета заменена на АВП с оптическим прицелом, переработана модель ноги в тёмных просветах перил и анимация мужика с битой.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-amber-300">Обновление 0.3 — «Спуск с лестницы»</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 font-bold">Новый режим</span>
+          </div>
+          <p class="text-slate-300">Добавлен режим от первого лица: ходьба по зажатию, сбор яблок, подножки из перил и дроны-наблюдатели на 5 секунд.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-emerald-300">Обновление 0.2 — «Джунгли (Тир)»</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 font-bold">Новый режим</span>
+          </div>
+          <p class="text-slate-300">Добавлен тир от первого лица в джунглях со стрельбой по наступающим словам, перезарядкой и мужиками с коробками патронов.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-black text-orange-300">Обновление 0.1 — «Питбайк: По 1 слову и Бесконечный»</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-200 font-bold">Новый режим</span>
+          </div>
+          <p class="text-slate-300">Запуск игры: питбайк, свайп-управление, рейтинг Эло, 51 слово-погоняло и победа по окончании всех слов.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Info Modal -->
+  <div id="infoModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white">ℹ️ Управление для ПК и Телефона</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Выбери устройство и смотри управление для каждого режима</p>
+        </div>
+        <button id="closeInfoBtn" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+          ✕ Закрыть
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 space-y-2">
+          <div class="text-sm font-black text-sky-300">💻 На ПК</div>
+          <p><strong class="text-white">Меню:</strong> 2 клика по карточке режима для старта.</p>
+          <p><strong class="text-orange-300">По 1 слову / Бесконечный:</strong> <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">Пробел</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">W</kbd> / <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">↑</kbd> — прыжок (x2).</p>
+          <p><strong class="text-emerald-300">Джунгли (АВП):</strong> Мышь — прицел, ЛКМ — выстрел, ПКМ или 2 клика — зум прицела, <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">R</kbd> — перезарядка.</p>
+          <p><strong class="text-amber-300">Лестница:</strong> Зажать <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">W</kbd>/<kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">↑</kbd> или ЛКМ — идти, отпустить — стоять. <kbd class="px-1.5 py-0.5 bg-slate-900 rounded border border-slate-700">Пробел</kbd> — прыжок.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700 space-y-2">
+          <div class="text-sm font-black text-emerald-300">📱 На телефоне</div>
+          <p><strong class="text-white">Меню:</strong> Быстрый двойной тап по карточке режима для старта.</p>
+          <p><strong class="text-orange-300">По 1 слову / Бесконечный:</strong> Тап, свайп вверх или кнопка <strong>«ПРЫЖОК»</strong>.</p>
+          <p><strong class="text-emerald-300">Джунгли (АВП):</strong> Тап/ведение пальцем — прицел и огонь, двойной тап — зум прицела, свайп вниз или <strong>«ПЕРЕЗАРЯД»</strong> — перезарядка.</p>
+          <p><strong class="text-amber-300">Лестница:</strong> Зажать экран — идти, отпустить — стоять, двойной тап или свайп вверх — прыжок.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Строго по 1 слову из всего списка погонял Егора
+      const WORDS = [
+        "егор",
+        "дикий",
+        "шело",
+        "пилигрим",
+        "погоняло",
+        "постер",
+        "артист",
+        "каскадер",
+        "шатак",
+        "носки",
+        "тутло",
+        "мойор",
+        "щиекени",
+        "бля",
+        "мана",
+        "пизда",
+        "джунгли",
+        "тытакани",
+        "просто",
+        "павлик",
+        "шапка",
+        "шарики",
+        "3д",
+        "лекеймес",
+        "молния",
+        "жер",
+        "юр",
+        "осел",
+        "Германтов",
+        "панулми",
+        "пущтаракани",
+        "напальчник",
+        "пом",
+        "покоритель",
+        "вершин",
+        "скалолаз",
+        "водосток",
+        "водохлеб",
+        "цинизм",
+        "жесть",
+        "сладкий",
+        "сгущеный",
+        "поп",
+        "брейкданс",
+        "ташлакани",
+        "пть",
+        "сем",
+        "тучкосгущ",
+        "папка",
+        "сыр",
+        "бройлер"
+      ];
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrapper = document.getElementById('stageWrapper');
+
+      // UI Elements
+      const modeSubtitle = document.getElementById('modeSubtitle');
+      const heartsDisplay = document.getElementById('heartsDisplay');
+      const eloDisplay = document.getElementById('eloDisplay');
+      const finalEloEl = document.getElementById('finalElo');
+      const musicBtn = document.getElementById('musicBtn');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const comboBadge = document.getElementById('comboBadge');
+      const hudProgressLabel = document.getElementById('hudProgressLabel');
+      const lastCaughtBanner = document.getElementById('lastCaughtBanner');
+      const bannerPrefix = document.getElementById('bannerPrefix');
+      const lastCaughtText = document.getElementById('lastCaughtText');
+      const currentAliasPill = document.getElementById('currentAliasPill');
+
+      const overlay = document.getElementById('overlay');
+      const overlayEmoji = document.getElementById('overlayEmoji');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayDesc = document.getElementById('overlayDesc');
+      const modeSelector = document.getElementById('modeSelector');
+      const modeCards = document.querySelectorAll('.mode-card');
+      const overlayStats = document.getElementById('overlayStats');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalNicksEl = document.getElementById('finalNicks');
+      const bestScoreEl = document.getElementById('bestScore');
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const switchModeBtn = document.getElementById('switchModeBtn');
+      const soundBtn = document.getElementById('soundBtn');
+
+      const ammoHud = document.getElementById('ammoHud');
+      const ammoText = document.getElementById('ammoText');
+      const reloadStatus = document.getElementById('reloadStatus');
+      const backBtn = document.getElementById('backBtn');
+      const overlayBackBtn = document.getElementById('overlayBackBtn');
+      const btnReload = document.getElementById('btnReload');
+      const btnAction = document.getElementById('btnAction');
+
+      const collectionModal = document.getElementById('collectionModal');
+      const collectionGrid = document.getElementById('collectionGrid');
+      const modalCollectedCount = document.getElementById('modalCollectedCount');
+      const modalTotalCount = document.getElementById('modalTotalCount');
+      const openCollectionBtn = document.getElementById('openCollectionBtn');
+      const overlayCollectionBtn = document.getElementById('overlayCollectionBtn');
+      const closeCollectionBtn = document.getElementById('closeCollectionBtn');
+      const changelogModal = document.getElementById('changelogModal');
+      const openChangelogBtn = document.getElementById('openChangelogBtn');
+      const closeChangelogBtn = document.getElementById('closeChangelogBtn');
+      const infoModal = document.getElementById('infoModal');
+      const openInfoBtn = document.getElementById('openInfoBtn');
+      const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const resetProgressBtn = document.getElementById('resetProgressBtn');
+
+      modalTotalCount.textContent = WORDS.length;
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem('egor_pitbike_save_v2');
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { bestScore: 0, elo: 1000, collected: [] };
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem('egor_pitbike_save_v2', JSON.stringify({
+            bestScore: state.bestScore,
+            elo: state.elo,
+            collected: Array.from(state.collectedSet)
+          }));
+        } catch (e) {}
+      }
+
+      const savedData = loadSaved();
+
+      // Web Audio API Sound & Music Engine
+      let audioCtx = null;
+      let soundEnabled = true;
+      let musicEnabled = true;
+      let musicTimer = null;
+      let musicStep = 0;
+
+      function ensureAudio() {
+        if (!soundEnabled && !musicEnabled) return null;
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      const RUNNER_BASS = [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83];
+      const RUNNER_LEAD = [440, 0, 523.25, 587.33, 659.25, 0, 587.33, 523.25];
+      const JUNGLE_BASS = [98, 0, 98, 116.54, 130.81, 0, 116.54, 98];
+      const JUNGLE_LEAD = [392, 466.16, 0, 523.25, 587.33, 0, 466.16, 392];
+
+      function playMusicNote(freq, dur, type, vol) {
+        if (!musicEnabled || !audioCtx || freq <= 0) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      }
+
+      function startMusicLoop() {
+        if (musicTimer) clearInterval(musicTimer);
+        musicTimer = setInterval(() => {
+          if (!musicEnabled || state.mode !== 'playing') return;
+          ensureAudio();
+          const isJungle = state.gameType === 'jungle';
+          const bass = isJungle ? JUNGLE_BASS : RUNNER_BASS;
+          const lead = isJungle ? JUNGLE_LEAD : RUNNER_LEAD;
+          const idx = musicStep % bass.length;
+          playMusicNote(bass[idx], 0.14, 'triangle', 0.045);
+          if (lead[idx] > 0) {
+            playMusicNote(lead[idx], 0.12, isJungle ? 'sawtooth' : 'square', 0.024);
+          }
+          musicStep += 1;
+        }, 175);
+      }
+
+      function playTone(freq, duration, type = 'sawtooth', volume = 0.08, slideTo = null) {
+        if (!soundEnabled) return;
+        const ctxAudio = ensureAudio();
+        if (!ctxAudio) return;
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctxAudio.currentTime);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), ctxAudio.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(volume, ctxAudio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start();
+        osc.stop(ctxAudio.currentTime + duration);
+      }
+
+      function playJumpSound() { playTone(170, 0.16, 'triangle', 0.1, 420); }
+      function playShootSound() {
+        playTone(190, 0.16, 'sawtooth', 0.14, 48);
+        setTimeout(() => playTone(520, 0.05, 'triangle', 0.06, 320), 120);
+      }
+      function playReloadSound() {
+        playTone(240, 0.09, 'triangle', 0.09, 320);
+        setTimeout(() => playTone(420, 0.1, 'triangle', 0.09, 580), 160);
+      }
+      function playEmptySound() { playTone(160, 0.06, 'square', 0.06, 120); }
+      function playCatchSound(isNew) {
+        if (isNew) {
+          playTone(523.25, 0.09, 'sine', 0.11);
+          setTimeout(() => playTone(659.25, 0.09, 'sine', 0.11), 65);
+          setTimeout(() => playTone(783.99, 0.16, 'sine', 0.12), 130);
+        } else {
+          playTone(460, 0.08, 'sine', 0.08, 640);
+        }
+      }
+      function playHitSound() { playTone(130, 0.22, 'sawtooth', 0.13, 55); }
+      function playHealSound() {
+        playTone(392, 0.09, 'sine', 0.1);
+        setTimeout(() => playTone(587.33, 0.16, 'sine', 0.11), 85);
+      }
+      function playWinSound() {
+        [523, 659, 784, 1046].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.22, 'triangle', 0.12), idx * 110);
+        });
+      }
+
+      // Game State
+      const state = {
+        gameType: 'story', // 'story' | 'endless' | 'jungle'
+        mode: 'menu', // 'menu' | 'playing' | 'paused' | 'gameover' | 'won'
+        width: 800,
+        height: 420,
+        groundY: 345,
+        score: 0,
+        bestScore: savedData.bestScore || 0,
+        elo: savedData.elo || 1000,
+        runEloDelta: 0,
+        lives: 3,
+        maxLives: 3,
+        combo: 0,
+        comboTimer: 0,
+        speed: 270,
+        distance: 0,
+        turbo: 100,
+        turboActive: false,
+        invulnTimer: 0,
+        collectedSet: new Set(savedData.collected || []),
+        storyQueue: [...WORDS],
+        storyCaughtCount: 0,
+        jungleWave: 1,
+        jungleKills: 0,
+        ammo: 10,
+        maxAmmo: 10,
+        reserveAmmo: 20,
+        scoped: false,
+        reloading: false,
+        batCutscene: { active: false, timer: 0, guyX: 0, hitDone: false },
+        stairsPhase: 0,
+        stairsApples: [],
+        stairsTrips: [],
+        stairsAppleCount: 0,
+        stairsJumpY: 0,
+        stairsJumpVy: 0,
+        stairsFallTilt: 0,
+        stairsWalking: false,
+        drone: { state: 'idle', timer: 0, nextIn: 7, bob: 0 },
+        spawnTripTimer: 1.5,
+        reloadTimer: 0,
+        reloadDuration: 1.15,
+        weaponRecoil: 0,
+        lastCaughtTimer: 0,
+        keys: { left: false, right: false, up: false, down: false, turbo: false, fire: false },
+        pointer: { active: false, x: 400, y: 200 },
+        fireCooldown: 0,
+        player: {
+          x: 130,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          jumpsUsed: 0,
+          wheelAngle: 0,
+          wheelie: 0
+        },
+        nickItems: [],
+        obstacles: [],
+        heals: [],
+        bullets: [],
+        jungleEnemies: [],
+        particles: [],
+        popups: [],
+        clouds: [],
+        snowflakes: [],
+        hills: [],
+        jungleTrees: [],
+        spawnNickTimer: 0.5,
+        spawnObsTimer: 1.8,
+        spawnHealTimer: 10,
+        spawnJungleTimer: 0.7,
+        rafId: null,
+        lastTime: 0
+      };
+
+      function updateModeSelectorUI() {
+        modeCards.forEach(card => {
+          const m = card.dataset.mode;
+          if (m === state.gameType) {
+            card.className = 'mode-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 transition cursor-pointer';
+          } else {
+            card.className = 'mode-card p-3 rounded-xl border-2 border-slate-700 bg-slate-800/70 hover:border-slate-500 transition cursor-pointer';
+          }
+        });
+
+        if (state.gameType === 'jungle') {
+          modeSubtitle.innerHTML = 'Режим: <span class="text-emerald-400 font-bold">Джунгли (От 1-го лица)</span>';
+          btnAction.textContent = '🔫 ОГОНЬ';
+          ammoHud.classList.remove('hidden');
+          btnReload.classList.remove('hidden');
+          canvas.style.cursor = 'crosshair';
+        } else if (state.gameType === 'endless') {
+          modeSubtitle.innerHTML = 'Режим: <span class="text-cyan-400 font-bold">Бесконечный заезд</span>';
+          btnAction.textContent = '⬆️ ПРЫЖОК';
+          ammoHud.classList.add('hidden');
+          btnReload.classList.add('hidden');
+          canvas.style.cursor = 'default';
+        } else if (state.gameType === 'stairs') {
+          modeSubtitle.innerHTML = 'Режим: <span class="text-amber-400 font-bold">Лестница (Зажми чтобы идти)</span>';
+          btnAction.textContent = '⬆️ ПРЫЖОК';
+          ammoHud.classList.add('hidden');
+          btnReload.classList.add('hidden');
+          canvas.style.cursor = 'default';
+        } else {
+          modeSubtitle.innerHTML = 'Режим: <span class="text-orange-400 font-bold">По 1 слову (До победы)</span>';
+          btnAction.textContent = '⬆️ ПРЫЖОК';
+          ammoHud.classList.add('hidden');
+          btnReload.classList.add('hidden');
+          canvas.style.cursor = 'default';
+        }
+      }
+
+      function initBackground() {
+        state.snowflakes = [];
+        for (let i = 0; i < 65; i++) {
+          state.snowflakes.push({
+            x: Math.random() * state.width,
+            y: Math.random() * state.height,
+            r: 1.5 + Math.random() * 2.8,
+            vy: 28 + Math.random() * 45,
+            vx: -12 + Math.random() * 24
+          });
+        }
+        state.clouds = [];
+        for (let i = 0; i < 6; i++) {
+          state.clouds.push({
+            x: Math.random() * state.width,
+            y: 30 + Math.random() * 100,
+            w: 60 + Math.random() * 70,
+            speed: 14 + Math.random() * 20
+          });
+        }
+        state.hills = [];
+        for (let i = 0; i < 5; i++) {
+          state.hills.push({
+            x: i * 260,
+            w: 280 + Math.random() * 120,
+            h: 65 + Math.random() * 55,
+            color: i % 2 === 0 ? '#1e293b' : '#172554'
+          });
+        }
+        state.jungleTrees = [];
+        for (let i = 0; i < 10; i++) {
+          state.jungleTrees.push({
+            x: 120 + i * 95 + Math.random() * 40,
+            h: 120 + Math.random() * 110,
+            sway: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = stageWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        state.width = Math.max(320, rect.width);
+        state.height = Math.max(280, rect.height);
+        canvas.width = Math.floor(state.width * dpr);
+        canvas.height = Math.floor(state.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        state.groundY = state.height - 62;
+        if (state.gameType !== 'jungle') {
+          if (state.player.y > state.groundY || state.mode === 'menu') {
+            state.player.y = state.groundY;
+          }
+        } else {
+          state.player.y = Math.max(80, Math.min(state.height - 30, state.player.y || state.height / 2));
+        }
+        if (state.player.x > state.width - 70) {
+          state.player.x = state.width - 70;
+        }
+      }
+
+      function updateHUD() {
+        heartsDisplay.textContent = '❤️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, state.maxLives - state.lives));
+        scoreDisplay.textContent = Math.floor(state.score);
+        eloDisplay.textContent = state.elo;
+        modalCollectedCount.textContent = state.collectedSet.size;
+
+        if (state.gameType === 'story') {
+          hudProgressLabel.innerHTML = `Осталось: <span class="text-white font-black">${state.storyQueue.length}</span>/${WORDS.length}`;
+        } else if (state.gameType === 'stairs') {
+          hudProgressLabel.innerHTML = `🍎 Яблок: <span class="text-white font-black">${state.stairsAppleCount}</span>`;
+        } else if (state.gameType === 'jungle') {
+          hudProgressLabel.innerHTML = `Волна ${state.jungleWave} • Сбито: <span class="text-white font-black">${state.jungleKills}</span>`;
+        } else {
+          hudProgressLabel.innerHTML = `Собрано: <span class="text-white font-black">${state.collectedSet.size}</span>/${WORDS.length}`;
+        }
+
+        if (state.combo >= 2) {
+          comboBadge.textContent = 'x' + Math.min(5, Math.floor(state.combo / 2) + 1);
+          comboBadge.classList.remove('hidden');
+        } else {
+          comboBadge.classList.add('hidden');
+        }
+
+
+
+        if (state.gameType === 'jungle') {
+          ammoText.textContent = `${state.ammo} | ${state.reserveAmmo}`;
+          if (state.reloading) {
+            reloadStatus.classList.remove('hidden');
+            ammoText.classList.add('text-amber-400');
+            ammoText.classList.remove('text-white');
+          } else {
+            reloadStatus.classList.add('hidden');
+            ammoText.classList.remove('text-amber-400');
+            ammoText.classList.add('text-white');
+          }
+        }
+      }
+
+      function renderCollectionGrid() {
+        collectionGrid.innerHTML = '';
+        WORDS.forEach((word, index) => {
+          const got = state.collectedSet.has(word);
+          const card = document.createElement('div');
+          card.className = got
+            ? 'px-3 py-2 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-200 text-xs font-bold flex items-center gap-2'
+            : 'px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-500 text-xs font-medium flex items-center gap-2';
+          card.innerHTML = `<span>${got ? '✅' : '🔒'}</span><span class="truncate">${index + 1}. ${word}</span>`;
+          collectionGrid.appendChild(card);
+        });
+      }
+
+      function showLastCaughtBanner(word, prefix = 'Слово:') {
+        bannerPrefix.textContent = prefix;
+        lastCaughtText.textContent = word.toUpperCase();
+        currentAliasPill.textContent = word;
+        lastCaughtBanner.classList.remove('opacity-0', '-translate-y-2');
+        lastCaughtBanner.classList.add('opacity-100', 'translate-y-0');
+        state.lastCaughtTimer = 1.6;
+      }
+
+      function resetGame() {
+        state.score = 0;
+        state.runEloDelta = 0;
+        state.lives = 3;
+        state.combo = 0;
+        state.comboTimer = 0;
+        state.speed = 275;
+        state.distance = 0;
+        state.turbo = 100;
+        state.turboActive = false;
+        state.invulnTimer = 0;
+        state.fireCooldown = 0;
+
+        state.storyQueue = [...WORDS];
+        state.storyCaughtCount = 0;
+        state.jungleWave = 1;
+        state.jungleKills = 0;
+        state.ammo = state.maxAmmo;
+        state.reserveAmmo = 20;
+        state.reloading = false;
+        state.batCutscene = { active: false, timer: 0, guyX: 0, hitDone: false };
+        state.stairsPhase = 0;
+        state.stairsApples = [];
+        state.stairsTrips = [];
+        state.stairsAppleCount = 0;
+        state.stairsJumpY = 0;
+        state.stairsJumpVy = 0;
+        state.stairsFallTilt = 0;
+        state.stairsWalking = false;
+        state.drone = { state: 'idle', timer: 0, nextIn: 6.5, bob: 0 };
+        state.spawnTripTimer = 1.3;
+        state.reloadTimer = 0;
+        state.weaponRecoil = 0;
+        state.pointer.x = state.width / 2;
+        state.pointer.y = state.height * 0.45;
+
+        state.nickItems = [];
+        state.obstacles = [];
+        state.heals = [];
+        state.bullets = [];
+        state.jungleEnemies = [];
+        state.particles = [];
+        state.popups = [];
+
+        state.spawnNickTimer = 0.25;
+        state.spawnObsTimer = 1.6;
+        state.spawnHealTimer = 10;
+        state.spawnJungleTimer = 0.4;
+
+        if (state.gameType === 'jungle') {
+          state.player.x = 95;
+          state.player.y = state.height * 0.55;
+        } else if (state.gameType === 'stairs') {
+          state.player.x = Math.min(130, state.width * 0.22);
+          state.player.y = getStairY(state.player.x);
+        } else {
+          state.player.x = Math.min(130, state.width * 0.2);
+          state.player.y = state.groundY;
+        }
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.player.jumpsUsed = 0;
+        state.player.wheelie = 0;
+        updateModeSelectorUI();
+        updateHUD();
+      }
+
+      function startGame() {
+        ensureAudio();
+        if (state.mode === 'paused') {
+          state.mode = 'playing';
+          overlay.classList.add('hidden');
+          pauseBtn.textContent = '⏸️ Пауза';
+          return;
+        }
+        resetGame();
+        state.mode = 'playing';
+        overlay.classList.add('hidden');
+        backBtn.classList.remove('hidden');
+        overlayBackBtn.classList.add('hidden');
+        pauseBtn.textContent = '⏸️ Пауза';
+      }
+
+      function openMenu(title = 'Egor game', desc = 'Нажми 2 раза на любой режим, чтобы начать!') {
+        state.mode = 'menu';
+        state.scoped = false;
+        backBtn.classList.add('hidden');
+        overlayBackBtn.classList.add('hidden');
+        overlayEmoji.textContent = '🏍️💨';
+        overlayTitle.textContent = title;
+        overlayDesc.textContent = desc;
+        modeSelector.classList.remove('hidden');
+        overlayStats.classList.add('hidden');
+        startBtn.classList.add('hidden');
+        overlay.classList.remove('hidden');
+        pauseBtn.textContent = '⏸️ Пауза';
+      }
+
+      function togglePause() {
+        if (state.mode === 'playing') {
+          state.mode = 'paused';
+          overlayEmoji.textContent = '⏸️';
+          overlayTitle.textContent = 'Пауза';
+          overlayDesc.textContent = 'Питбайк остывает. Нажми «Продолжить», чтобы вернуться в бой!';
+          modeSelector.classList.add('hidden');
+          overlayStats.classList.add('hidden');
+          overlayBackBtn.classList.remove('hidden');
+          startBtn.classList.remove('hidden');
+          startBtn.textContent = '▶ Продолжить';
+          overlay.classList.remove('hidden');
+          pauseBtn.textContent = '▶ Играть';
+        } else if (state.mode === 'paused') {
+          startGame();
+        }
+      }
+
+      function startBatCutscene() {
+        state.mode = 'bat_cutscene';
+        state.batCutscene = {
+          active: true,
+          timer: 0,
+          guyX: state.width + 40,
+          hitDone: false
+        };
+      }
+
+      function triggerGameOver(wonAll = false) {
+        state.mode = wonAll ? 'won' : 'gameover';
+        if (wonAll) {
+          state.elo += 35;
+          state.runEloDelta += 35;
+        } else {
+          const loss = Math.min(15, Math.max(0, state.elo - 100));
+          state.elo -= loss;
+          state.runEloDelta -= loss;
+        }
+        if (state.score > state.bestScore) {
+          state.bestScore = Math.floor(state.score);
+        }
+        saveProgress();
+        updateHUD();
+
+        modeSelector.classList.remove('hidden');
+        overlayBackBtn.classList.remove('hidden');
+        backBtn.classList.add('hidden');
+        if (wonAll) {
+          playWinSound();
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+          }
+          overlayEmoji.textContent = '👑🏍️';
+          overlayTitle.textContent = 'ЕГОР ВЫИГРАЛ!';
+          overlayDesc.textContent = `Все ${WORDS.length} слов закончились! Егор официально прошёл игру и забрал все свои погоняла!`;
+        } else {
+          overlayEmoji.textContent = state.gameType === 'jungle' ? '🌴💥' : '💥🏍️';
+          overlayTitle.textContent = state.gameType === 'jungle' ? 'Джунгли прорваны!' : 'Питбайк заглох!';
+          overlayDesc.textContent = state.gameType === 'jungle'
+            ? 'Тебя побили мужики с битой или слова прорвали джунгли!'
+            : (state.gameType === 'stairs' ? 'Егор упал или засветился перед дроном — подошли и побили битой!' : 'Подошёл мужик с битой и побил Егора! Попробуй ещё раз!');
+        }
+
+        finalScoreEl.textContent = Math.floor(state.score);
+        const sign = state.runEloDelta >= 0 ? '+' : '';
+        finalEloEl.textContent = `${state.elo} (${sign}${state.runEloDelta})`;
+        finalNicksEl.textContent = state.gameType === 'story'
+          ? `${state.storyCaughtCount}/${WORDS.length}`
+          : `${state.collectedSet.size}/${WORDS.length}`;
+        bestScoreEl.textContent = state.bestScore;
+        overlayStats.classList.remove('hidden');
+        startBtn.classList.add('hidden');
+        overlay.classList.remove('hidden');
+      }
+
+      function doJump() {
+        if (state.mode !== 'playing') return;
+        if (state.gameType === 'jungle') {
+          shootBullet();
+          return;
+        }
+        if (state.gameType === 'stairs') {
+          if (state.stairsJumpY <= 2) {
+            state.stairsJumpVy = 540;
+            playJumpSound();
+          }
+          return;
+        }
+        if (state.player.jumpsUsed < 2) {
+          state.player.vy = state.player.jumpsUsed === 0 ? -520 : -460;
+          state.player.jumpsUsed += 1;
+          state.player.wheelie = -0.32;
+          playJumpSound();
+          for (let i = 0; i < 8; i++) {
+            state.particles.push({
+              x: state.player.x - 18,
+              y: state.player.y - 4,
+              vx: -80 - Math.random() * 90,
+              vy: -20 - Math.random() * 60,
+              life: 0.45,
+              maxLife: 0.45,
+              size: 4 + Math.random() * 4,
+              color: '#f59e0b'
+            });
+          }
+        }
+      }
+
+      function startReload() {
+        if (state.mode !== 'playing' || state.gameType !== 'jungle') return;
+        if (state.reloading || state.ammo >= state.maxAmmo) return;
+        if (state.reserveAmmo <= 0) {
+          playEmptySound();
+          addPopup(state.width / 2, state.height - 95, 'Нет патронов! Стреляй в ящики!', '#f87171');
+          return;
+        }
+        state.reloading = true;
+        state.reloadTimer = state.reloadDuration;
+        playReloadSound();
+        addPopup(state.width / 2, state.height - 95, '🔄 Перезарядка...', '#fbbf24');
+      }
+
+      function shootBullet(targetX = null, targetY = null) {
+        if (state.mode !== 'playing' || state.gameType !== 'jungle') return;
+        if (state.reloading || state.fireCooldown > 0) return;
+
+        if (state.ammo <= 0) {
+          playEmptySound();
+          startReload();
+          return;
+        }
+
+        const tx = targetX !== null ? targetX : state.pointer.x;
+        const ty = targetY !== null ? targetY : state.pointer.y;
+
+        // Стрельба от первого лица: ствол внизу по центру-справа
+        const muzzleX = state.width * 0.58 + (tx - state.width * 0.5) * 0.12;
+        const muzzleY = state.height - 58;
+        const vx = tx - muzzleX;
+        const vy = ty - muzzleY;
+        const len = Math.hypot(vx, vy) || 1;
+        const dx = vx / len;
+        const dy = vy / len;
+        const speed = 1150;
+
+        state.bullets.push({
+          x: muzzleX,
+          y: muzzleY,
+          tx,
+          ty,
+          vx: dx * speed,
+          vy: dy * speed,
+          r: 7
+        });
+
+        state.ammo -= 1;
+        state.weaponRecoil = 1.0;
+        state.fireCooldown = 0.34;
+        playShootSound();
+
+        for (let i = 0; i < 6; i++) {
+          state.particles.push({
+            x: muzzleX,
+            y: muzzleY,
+            vx: dx * (180 + Math.random() * 120) + (Math.random() - 0.5) * 80,
+            vy: dy * (180 + Math.random() * 120) + (Math.random() - 0.5) * 80,
+            life: 0.16,
+            maxLife: 0.16,
+            size: 3.5,
+            color: '#fde047'
+          });
+        }
+
+        if (state.ammo === 0) {
+          startReload();
+        }
+      }
+
+      function spawnSingleWordForRunner() {
+        let word = null;
+        if (state.gameType === 'story') {
+          if (state.storyQueue.length === 0) return;
+          word = state.storyQueue[0]; // строго 1 следующее слово
+        } else {
+          const missing = WORDS.filter(w => !state.collectedSet.has(w));
+          if (missing.length > 0 && Math.random() < 0.78) {
+            word = missing[Math.floor(Math.random() * missing.length)];
+          } else {
+            word = WORDS[Math.floor(Math.random() * WORDS.length)];
+          }
+        }
+
+        const isMissing = !state.collectedSet.has(word);
+        const yOptions = [state.groundY - 46, state.groundY - 115, state.groundY - 175];
+        const baseY = yOptions[Math.floor(Math.random() * yOptions.length)];
+        const isBalloon = word === 'шарики' || Math.random() < 0.25;
+
+        ctx.font = '800 14px Inter, sans-serif';
+        const textW = Math.max(62, ctx.measureText(word).width + 26);
+
+        state.nickItems.push({
+          text: word,
+          isMissing,
+          isBalloon,
+          x: state.width + 60,
+          y: Math.max(70, baseY),
+          baseY: Math.max(70, baseY),
+          w: textW,
+          h: 32,
+          phase: Math.random() * Math.PI * 2,
+          speedMult: word === 'молния' ? 1.35 : 1.0
+        });
+      }
+
+      function spawnObstacle() {
+        const kinds = [
+          { type: 'rock', w: 36, h: 30, emoji: '🪨' },
+          { type: 'cone', w: 30, h: 34, emoji: '🚧' },
+          { type: 'puddle', w: 54, h: 16, emoji: '💧' },
+          { type: 'log', w: 42, h: 28, emoji: '🪵' }
+        ];
+        const k = kinds[Math.floor(Math.random() * kinds.length)];
+        state.obstacles.push({
+          ...k,
+          x: state.width + 50,
+          y: state.groundY - k.h
+        });
+      }
+
+      function spawnHeal() {
+        state.heals.push({
+          x: state.width + 50,
+          y: state.groundY - 110 - Math.random() * 50,
+          r: 18,
+          phase: 0
+        });
+      }
+
+      function spawnJungleWord() {
+        const lowAmmo = (state.ammo + state.reserveAmmo) <= 8;
+        const r = Math.random();
+        let kind = 'word';
+        if (lowAmmo && r < 0.45) kind = 'ammo_guy';
+        else if (r < 0.22) kind = 'ammo_guy';
+
+        const word = kind === 'word' ? WORDS[Math.floor(Math.random() * WORDS.length)] : '+ПАТРОНЫ';
+        const laneX = (Math.random() - 0.5) * 1.4;
+        const laneY = kind === 'word' ? (-0.15 + Math.random() * 0.45) : (0.1 + Math.random() * 0.25);
+        state.jungleEnemies.push({
+          kind,
+          text: word,
+          laneX,
+          laneY,
+          z: 0.12,
+          zSpeed: kind === 'bat_guy' ? (0.21 + state.jungleWave * 0.02) : (0.15 + state.jungleWave * 0.018 + Math.random() * 0.06),
+          x: state.width / 2,
+          y: state.height * 0.4,
+          w: 70,
+          h: 34,
+          hp: 1,
+          maxHp: 1,
+          phase: Math.random() * Math.PI * 2,
+          hitFlash: 0
+        });
+      }
+
+      function addPopup(x, y, text, color = '#fbbf24') {
+        state.popups.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+      }
+
+      function getStairY(x) {
+        const startY = Math.max(130, state.height * 0.36);
+        const slope = 0.28;
+        return startY + x * slope;
+      }
+
+      function updateStairs(dt) {
+        const isWalking = state.stairsWalking || state.keys.up;
+        const speed = isWalking ? (0.48 + Math.min(0.32, state.distance * 0.00015)) : 0;
+        if (isWalking) {
+          state.distance += speed * 400 * dt;
+          state.score += speed * 45 * dt;
+          state.stairsPhase += dt * 10;
+        }
+
+        // Drone logic: flies in -> 0.8s warning -> 5.0s scanning! If you move during scan -> bat beating!
+        const dr = state.drone;
+        dr.bob += dt * 5;
+        if (dr.state === 'idle') {
+          dr.nextIn -= dt;
+          if (dr.nextIn <= 0) {
+            dr.state = 'warning';
+            dr.timer = 0.85;
+            playTone(720, 0.12, 'square', 0.07, 920);
+          }
+        } else if (dr.state === 'warning') {
+          dr.timer -= dt;
+          if (dr.timer <= 0) {
+            dr.state = 'scanning';
+            dr.timer = 3.0;
+            playTone(320, 0.16, 'sawtooth', 0.08, 220);
+          }
+        } else if (dr.state === 'scanning') {
+          dr.timer -= dt;
+          if (isWalking || state.stairsJumpY > 4) {
+            addPopup(state.width / 2, state.height * 0.35, '🚨 ДРОН ЗАСЁК ДВИЖЕНИЕ!', '#ef4444');
+            dr.state = 'idle';
+            startBatCutscene();
+            return;
+          }
+          if (dr.timer <= 0) {
+            dr.state = 'idle';
+            dr.nextIn = 7.5 + Math.random() * 5.0;
+            state.score += 150;
+            state.elo += 5;
+            state.runEloDelta += 5;
+            playCatchSound(true);
+            addPopup(state.width / 2, state.height * 0.32, '🛸 Дрон улетел! +150', '#4ade80');
+          }
+        }
+
+        // First-person jump physics
+        if (state.stairsJumpY > 0 || state.stairsJumpVy !== 0) {
+          state.stairsJumpY += state.stairsJumpVy * dt;
+          state.stairsJumpVy -= 1500 * dt;
+          if (state.stairsJumpY <= 0) {
+            state.stairsJumpY = 0;
+            state.stairsJumpVy = 0;
+          }
+        }
+        if (state.stairsFallTilt > 0) {
+          state.stairsFallTilt = Math.max(0, state.stairsFallTilt - dt * 2.5);
+        }
+
+        if (isWalking) {
+          // Spawn Apples (яблоки вместо погонял)
+          state.spawnNickTimer -= dt;
+          if (state.spawnNickTimer <= 0) {
+            state.stairsApples.push({
+              z: 0.08,
+              laneX: (Math.random() - 0.5) * 0.5,
+              bob: Math.random() * Math.PI * 2
+            });
+            state.spawnNickTimer = 0.65 + Math.random() * 0.45;
+          }
+
+          // Spawn Trip Hazards (подножки из просветов перил)
+          state.spawnTripTimer -= dt;
+          if (state.spawnTripTimer <= 0) {
+            state.stairsTrips.push({
+              z: 0.14,
+              side: Math.random() < 0.5 ? -1 : 1,
+              extend: 0,
+              waitTimer: 1.15,
+              retracting: false
+            });
+            state.spawnTripTimer = Math.max(0.95, 1.85 - state.distance * 0.00004) + Math.random() * 0.6;
+          }
+        }
+
+        // Update Apples
+        for (let i = state.stairsApples.length - 1; i >= 0; i--) {
+          const ap = state.stairsApples[i];
+          ap.z += speed * dt;
+          ap.bob += dt * 5;
+          if (ap.z >= 0.88) {
+            state.stairsAppleCount += 1;
+            state.combo += 1;
+            state.comboTimer = 3.0;
+            const pts = 80 + Math.min(4, Math.floor(state.combo / 2)) * 25;
+            state.score += pts;
+            state.elo += 2;
+            state.runEloDelta += 2;
+            if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+            playCatchSound(false);
+            const ax = state.width * 0.5 + ap.laneX * state.width * 0.45;
+            addPopup(ax, state.height * 0.72, `🍎 +1 Яблоко! +${pts}`, '#f87171');
+            saveProgress();
+            state.stairsApples.splice(i, 1);
+          }
+        }
+
+        // Update Trip Hazards (подножки вылезают из перил и исчезают, если остановиться!)
+        for (let i = state.stairsTrips.length - 1; i >= 0; i--) {
+          const tr = state.stairsTrips[i];
+          tr.z += speed * dt;
+
+          if (!tr.retracting) {
+            tr.extend = Math.min(1, tr.extend + dt * 4.5);
+            // Если игрок остановился, подножка через короткое время убирается сама (чтобы не перепрыгивать)
+            if (!isWalking && tr.z >= 0.35) {
+              tr.waitTimer -= dt;
+              if (tr.waitTimer <= 0) {
+                tr.retracting = true;
+              }
+            }
+          } else {
+            tr.extend -= dt * 4.5;
+            if (tr.extend <= 0) {
+              state.score += 50;
+              addPopup(state.width / 2, state.height * 0.58, 'Подножка убралась! +50', '#38bdf8');
+              state.stairsTrips.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (!tr.retracting && tr.z >= 0.90 && tr.z <= 1.06) {
+            if (state.stairsJumpY > 36) {
+              state.score += 100;
+              state.elo += 3;
+              state.runEloDelta += 3;
+              addPopup(state.width / 2, state.height * 0.55, '💨 ПЕРЕПРЫГНУЛ! +100', '#4ade80');
+              state.stairsTrips.splice(i, 1);
+              continue;
+            }
+            if (state.invulnTimer <= 0) {
+              state.lives -= 1;
+              state.combo = 0;
+              state.invulnTimer = 1.35;
+              state.stairsFallTilt = 1;
+              playHitSound();
+              addPopup(state.width / 2, state.height * 0.55, 'ПОДНОЖКА! УПАЛ! -1 ❤️', '#ef4444');
+              state.stairsTrips.splice(i, 1);
+              if (state.lives <= 0) {
+                startBatCutscene();
+                return;
+              }
+              continue;
+            }
+          }
+          if (tr.z > 1.12) state.stairsTrips.splice(i, 1);
+        }
+      }
+
+      function updateRunner(dt) {
+        state.clouds.forEach(c => {
+          c.x -= c.speed * dt;
+          if (c.x + c.w < -20) c.x = state.width + 40;
+        });
+
+        const currentSpeed = state.speed + Math.min(180, state.distance * 0.008);
+        state.distance += currentSpeed * dt;
+        state.score += (currentSpeed * dt) * 0.04;
+
+        state.hills.forEach(h => {
+          h.x -= currentSpeed * 0.25 * dt;
+          if (h.x + h.w < -20) h.x = state.width + 40 + Math.random() * 60;
+        });
+
+        state.player.vy += 1350 * dt;
+        state.player.y += state.player.vy * dt;
+
+        if (state.player.y >= state.groundY) {
+          state.player.y = state.groundY;
+          state.player.vy = 0;
+          state.player.jumpsUsed = 0;
+          state.player.wheelie *= 0.82;
+        } else {
+          state.player.wheelie = Math.max(-0.38, Math.min(0.25, state.player.vy * 0.0006));
+        }
+
+        state.player.wheelAngle += (currentSpeed * dt) / 14;
+        if (state.player.y >= state.groundY - 2 && Math.random() < 0.45) {
+          state.particles.push({
+            x: state.player.x - 30, y: state.player.y - 3,
+            vx: -100 - Math.random() * 60, vy: -15 - Math.random() * 35,
+            life: 0.35, maxLife: 0.35, size: 3 + Math.random() * 3, color: '#94a3b8'
+          });
+        }
+
+        // Spawning words
+        if (state.gameType === 'story') {
+          // Строго 1 слово на экране за раз
+          if (state.nickItems.length === 0 && state.storyQueue.length > 0) {
+            state.spawnNickTimer -= dt;
+            if (state.spawnNickTimer <= 0) {
+              spawnSingleWordForRunner();
+              state.spawnNickTimer = 0.25;
+            }
+          }
+        } else {
+          state.spawnNickTimer -= dt * (1);
+          if (state.spawnNickTimer <= 0) {
+            spawnSingleWordForRunner();
+            state.spawnNickTimer = 0.85 + Math.random() * 0.7;
+          }
+        }
+
+        state.spawnObsTimer -= dt;
+        if (state.spawnObsTimer <= 0) {
+          spawnObstacle();
+          state.spawnObsTimer = Math.max(0.95, 2.0 - state.distance * 0.00003) + Math.random() * 0.9;
+        }
+
+        state.spawnHealTimer -= dt;
+        if (state.spawnHealTimer <= 0) {
+          if (state.lives < state.maxLives) spawnHeal();
+          state.spawnHealTimer = 11 + Math.random() * 7;
+        }
+
+        const px = state.player.x - 28;
+        const py = state.player.y - 46;
+        const pw = 56;
+        const ph = 44;
+
+        for (let i = state.nickItems.length - 1; i >= 0; i--) {
+          const item = state.nickItems[i];
+          item.phase += dt * 3.2;
+          item.x -= currentSpeed * item.speedMult * dt;
+          item.y = item.baseY + Math.sin(item.phase) * 10;
+
+          const ix = item.x - item.w / 2;
+          const iy = item.y - item.h / 2;
+
+          if (px < ix + item.w && px + pw > ix && py < iy + item.h && py + ph > iy) {
+            const isNew = !state.collectedSet.has(item.text);
+            state.collectedSet.add(item.text);
+            state.combo += 1;
+            state.comboTimer = 3.2;
+            const mult = Math.min(5, Math.floor(state.combo / 2) + 1);
+            const pts = (isNew ? 150 : 75) * mult;
+            state.score += pts;
+            const eloGain = isNew ? 4 : 2;
+            state.elo += eloGain;
+            state.runEloDelta += eloGain;
+            if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+
+            if (state.gameType === 'story') {
+              state.storyQueue.shift();
+              state.storyCaughtCount += 1;
+            }
+
+            playCatchSound(isNew);
+            showLastCaughtBanner(item.text, state.gameType === 'story' ? 'Поймано слово:' : 'Погоняло:');
+            addPopup(item.x, item.y - 18, `+${pts}`, isNew ? '#fb923c' : '#38bdf8');
+            saveProgress();
+            renderCollectionGrid();
+
+            for (let p = 0; p < 12; p++) {
+              state.particles.push({
+                x: item.x, y: item.y,
+                vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.5) * 220,
+                life: 0.45, maxLife: 0.45, size: 4 + Math.random() * 3,
+                color: isNew ? '#fb923c' : '#38bdf8'
+              });
+            }
+
+            state.nickItems.splice(i, 1);
+
+            if (state.gameType === 'story' && state.storyQueue.length === 0) {
+              triggerGameOver(true);
+              return;
+            }
+            continue;
+          }
+
+          if (item.x + item.w < -40) {
+            // В сюжетном режиме пропущенное слово уходит в конец очереди, чтобы его можно было догнать
+            if (state.gameType === 'story' && state.storyQueue.length > 1) {
+              const missed = state.storyQueue.shift();
+              state.storyQueue.push(missed);
+            }
+            state.nickItems.splice(i, 1);
+          }
+        }
+
+        for (let i = state.heals.length - 1; i >= 0; i--) {
+          const h = state.heals[i];
+          h.phase += dt * 4;
+          h.x -= currentSpeed * dt;
+          const hy = h.y + Math.sin(h.phase) * 8;
+          if (px < h.x + h.r && px + pw > h.x - h.r && py < hy + h.r && py + ph > hy - h.r) {
+            state.lives = Math.min(state.maxLives, state.lives + 1);
+            playHealSound();
+            addPopup(h.x, hy - 14, '+1 ❤️ Тутло мӑйӑр!', '#34d399');
+            state.heals.splice(i, 1);
+            continue;
+          }
+          if (h.x < -40) state.heals.splice(i, 1);
+        }
+
+        for (let i = state.obstacles.length - 1; i >= 0; i--) {
+          const o = state.obstacles[i];
+          o.x -= currentSpeed * dt;
+
+          if (state.invulnTimer <= 0) {
+            if (px + 8 < o.x + o.w - 4 && px + pw - 8 > o.x + 4 && py + 6 < o.y + o.h && py + ph > o.y + 4) {
+              state.lives -= 1;
+              state.combo = 0;
+              state.invulnTimer = 1.4;
+              playHitSound();
+              addPopup(state.player.x, state.player.y - 60, 'ОЙ! -1 ❤️', '#f87171');
+              state.obstacles.splice(i, 1);
+              if (state.lives <= 0) {
+                startBatCutscene();
+                return;
+              }
+              continue;
+            }
+          }
+          if (o.x + o.w < -40) state.obstacles.splice(i, 1);
+        }
+      }
+
+      function updateJungle(dt) {
+        const wantsTurbo = state.keys.turbo && state.turbo > 2;
+        state.turboActive = wantsTurbo;
+        if (state.turboActive) state.turbo = Math.max(0, state.turbo - 34 * dt);
+        else state.turbo = Math.min(100, state.turbo + 16 * dt);
+
+        if (state.fireCooldown > 0) state.fireCooldown -= dt;
+        if (state.weaponRecoil > 0) state.weaponRecoil = Math.max(0, state.weaponRecoil - dt * 6);
+
+        // Reload timer
+        if (state.reloading) {
+          state.reloadTimer -= dt;
+          if (state.reloadTimer <= 0) {
+            state.reloading = false;
+            const take = Math.min(state.maxAmmo - state.ammo, state.reserveAmmo);
+            state.ammo += take;
+            state.reserveAmmo -= take;
+            playCatchSound(false);
+            addPopup(state.width / 2, state.height - 95, `✅ +${take} в обойму!`, '#4ade80');
+          }
+        }
+
+        // Move crosshair with keyboard WASD / Arrows
+        const aimSpeed = 460;
+        if (state.keys.left) state.pointer.x -= aimSpeed * dt;
+        if (state.keys.right) state.pointer.x += aimSpeed * dt;
+        if (state.keys.up) state.pointer.y -= aimSpeed * dt;
+        if (state.keys.down) state.pointer.y += aimSpeed * dt;
+        state.pointer.x = Math.max(24, Math.min(state.width - 24, state.pointer.x));
+        state.pointer.y = Math.max(36, Math.min(state.height - 40, state.pointer.y));
+
+        // Continuous firing
+        if (state.pointer.active || state.keys.fire) {
+          shootBullet(state.pointer.x, state.pointer.y);
+        }
+
+        // Spawn jungle words
+        state.spawnJungleTimer -= dt;
+        if (state.spawnJungleTimer <= 0) {
+          spawnJungleWord();
+          state.spawnJungleTimer = Math.max(0.45, 1.35 - state.jungleWave * 0.08) + Math.random() * 0.35;
+        }
+
+        // Update bullets
+        for (let i = state.bullets.length - 1; i >= 0; i--) {
+          const b = state.bullets[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.x > state.width + 30 || b.x < -30 || b.y < -30 || b.y > state.height + 30) {
+            state.bullets.splice(i, 1);
+          }
+        }
+
+        const horizonX = state.width * 0.5;
+        const horizonY = state.height * 0.36;
+
+        // Update jungle enemies (rushing forward in 1st person)
+        for (let i = state.jungleEnemies.length - 1; i >= 0; i--) {
+          const en = state.jungleEnemies[i];
+          en.phase += dt * 3.5;
+          en.z += en.zSpeed * dt;
+          if (en.hitFlash > 0) en.hitFlash -= dt;
+
+          const scale = 0.45 + en.z * 1.15;
+          en.x = horizonX + en.laneX * (state.width * 0.36) * en.z + Math.sin(en.phase) * (10 * en.z);
+          en.y = horizonY + en.laneY * (state.height * 0.42) * en.z + Math.cos(en.phase * 0.8) * (6 * en.z);
+
+          if (en.kind === 'word') {
+            ctx.font = `800 ${Math.round(13 * scale)}px Inter, sans-serif`;
+            en.w = Math.max(54 * scale, ctx.measureText(en.text).width + 22 * scale);
+            en.h = 30 * scale;
+          } else {
+            en.w = 52 * scale;
+            en.h = 68 * scale;
+          }
+
+          // Bullet collision
+          let destroyed = false;
+          for (let j = state.bullets.length - 1; j >= 0; j--) {
+            const b = state.bullets[j];
+            if (b.x + b.r > en.x - en.w / 2 && b.x - b.r < en.x + en.w / 2 &&
+                b.y + b.r > en.y - en.h / 2 && b.y - b.r < en.y + en.h / 2) {
+              state.bullets.splice(j, 1);
+              destroyed = true;
+
+              if (en.kind === 'ammo_guy') {
+                state.reserveAmmo = Math.min(99, state.reserveAmmo + 10);
+                state.score += 75;
+                playHealSound();
+                addPopup(en.x, en.y - 18, '📦 +10 ПАТРОНОВ!', '#fbbf24');
+              } else if (en.kind === 'bat_guy') {
+                state.jungleKills += 1;
+                state.score += 180;
+                state.elo += 6;
+                state.runEloDelta += 6;
+                playCatchSound(true);
+                addPopup(en.x, en.y - 18, '🏏 МУЖИК СБИТ! +180', '#f97316');
+              } else {
+                const isNew = !state.collectedSet.has(en.text);
+                state.collectedSet.add(en.text);
+                state.jungleKills += 1;
+                state.jungleWave = 1 + Math.floor(state.jungleKills / 10);
+                state.combo += 1;
+                state.comboTimer = 2.6;
+                const mult = Math.min(5, Math.floor(state.combo / 2) + 1);
+                const pts = 100 * mult;
+                state.score += pts;
+                const eloGain = isNew ? 5 : 3;
+                state.elo += eloGain;
+                state.runEloDelta += eloGain;
+                playCatchSound(isNew);
+                showLastCaughtBanner(en.text, 'Сбито в джунглях:');
+                addPopup(en.x, en.y - 14, `💥 +${pts}`, '#4ade80');
+              }
+
+              if (state.score > state.bestScore) state.bestScore = Math.floor(state.score);
+              saveProgress();
+              renderCollectionGrid();
+
+              for (let p = 0; p < 14; p++) {
+                state.particles.push({
+                  x: en.x, y: en.y,
+                  vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260,
+                  life: 0.45, maxLife: 0.45, size: 4 + Math.random() * 3,
+                  color: en.kind === 'ammo_guy' ? '#fbbf24' : (en.kind === 'bat_guy' ? '#f97316' : '#4ade80')
+                });
+              }
+              state.jungleEnemies.splice(i, 1);
+              break;
+            }
+          }
+          if (destroyed) continue;
+
+          // Reached Egor (foreground)
+          if (en.z >= 1.05) {
+            if (en.kind === 'ammo_guy') {
+              // Пробежал мимо без урона
+              state.jungleEnemies.splice(i, 1);
+              continue;
+            }
+            state.lives -= 1;
+            state.combo = 0;
+            playHitSound();
+            const msg = en.kind === 'bat_guy' ? '🏏 ПОБИЛ МУЖИК С БИТОЙ! -1 ❤️' : 'ПРОРЫВ! -1 ❤️';
+            addPopup(en.x, state.height - 90, msg, '#f87171');
+            state.jungleEnemies.splice(i, 1);
+            if (state.lives <= 0) {
+              triggerGameOver(false);
+              return;
+            }
+          }
+        }
+      }
+
+      function update(dt) {
+        if (state.mode === 'bat_cutscene') {
+          state.batCutscene.timer += dt;
+          const isStairs = state.gameType === 'stairs';
+          const targetX = isStairs ? state.width / 2 : (state.player.x + 42);
+          if (!isStairs && state.batCutscene.guyX > targetX) {
+            state.batCutscene.guyX = Math.max(targetX, state.batCutscene.guyX - 240 * dt);
+          } else if ((!isStairs || state.batCutscene.timer >= 0.75) && !state.batCutscene.hitDone) {
+            state.batCutscene.hitDone = true;
+            playHitSound();
+            const pxHit = isStairs ? state.width / 2 : state.player.x;
+            const pyHit = isStairs ? state.height * 0.45 : (state.player.y - 68);
+            addPopup(pxHit, pyHit, '🏏 БАМ! ПОБИЛИ!', '#ef4444');
+            for (let p = 0; p < 18; p++) {
+              state.particles.push({
+                x: pxHit, y: pyHit + 20,
+                vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260,
+                life: 0.5, maxLife: 0.5, size: 5, color: '#ef4444'
+              });
+            }
+          }
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const p = state.particles[i];
+            p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+            if (p.life <= 0) state.particles.splice(i, 1);
+          }
+          for (let i = state.popups.length - 1; i >= 0; i--) {
+            const pop = state.popups[i];
+            pop.y -= 40 * dt; pop.life -= dt;
+            if (pop.life <= 0) state.popups.splice(i, 1);
+          }
+          if (state.batCutscene.timer >= 1.55) {
+            state.batCutscene.active = false;
+            triggerGameOver(false);
+          }
+          return;
+        }
+        if (state.mode !== 'playing') return;
+
+        if (state.invulnTimer > 0) state.invulnTimer -= dt;
+        if (state.comboTimer > 0) {
+          state.comboTimer -= dt;
+          if (state.comboTimer <= 0) state.combo = 0;
+        }
+        if (state.lastCaughtTimer > 0) {
+          state.lastCaughtTimer -= dt;
+          if (state.lastCaughtTimer <= 0) {
+            lastCaughtBanner.classList.add('opacity-0', '-translate-y-2');
+            lastCaughtBanner.classList.remove('opacity-100', 'translate-y-0');
+          }
+        }
+
+        if (state.gameType === 'jungle') {
+          updateJungle(dt);
+        } else if (state.gameType === 'stairs') {
+          updateStairs(dt);
+        } else {
+          updateRunner(dt);
+        }
+
+        // Particles & Popups
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y -= 45 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      function drawPitbikeEgor(x, y, wheelAngle, wheelie, hasBlaster = false) {
+        if (state.invulnTimer > 0 && Math.floor(state.invulnTimer * 14) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(wheelie);
+
+        drawWheel(-22, -13, 13, wheelAngle);
+        drawWheel(24, -13, 13, wheelAngle);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-22, -13);
+        ctx.lineTo(-4, -22);
+        ctx.lineTo(14, -26);
+        ctx.lineTo(24, -13);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-4, -20);
+        ctx.lineTo(-27, -23);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(-20, -27);
+        ctx.lineTo(14, -31);
+        ctx.lineTo(20, -23);
+        ctx.lineTo(-14, -21);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-18, -31, 20, 6, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(24, -13);
+        ctx.lineTo(13, -38);
+        ctx.lineTo(18, -40);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-8, -32);
+        ctx.lineTo(2, -24);
+        ctx.lineTo(-2, -15);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(-13, -51, 16, 20, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = '#f87171';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-2, -46);
+        ctx.lineTo(13, -38);
+        ctx.stroke();
+
+        if (hasBlaster) {
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.roundRect(10, -43, 24, 9, 4);
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(31, -41, 5, 5);
+        }
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(-2, -57, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(-10, -61, 14, 3);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.roundRect(1, -60, 8, 5, 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
+      function drawWheel(wx, wy, r, angle) {
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(angle);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * -r * 0.7, Math.sin(a) * -r * 0.7);
+          ctx.lineTo(Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawJungleScene() {
+        const hx = state.width * 0.5;
+        const hy = state.height * 0.36;
+
+        // Sky & Jungle Canopy
+        const bg = ctx.createLinearGradient(0, 0, 0, state.height);
+        bg.addColorStop(0, '#022c22');
+        bg.addColorStop(0.4, '#064e3b');
+        bg.addColorStop(1, '#14532d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        // Perspective jungle trail
+        ctx.fillStyle = '#3f2e18';
+        ctx.beginPath();
+        ctx.moveTo(hx - 40, hy);
+        ctx.lineTo(hx + 40, hy);
+        ctx.lineTo(state.width * 0.92, state.height);
+        ctx.lineTo(state.width * 0.08, state.height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Side jungle trees framing the view
+        for (let i = 0; i < 6; i++) {
+          const depth = (i + 1) / 6;
+          const offset = 60 + depth * (state.width * 0.42);
+          const treeW = 12 + depth * 22;
+          const treeH = 90 + depth * 180;
+          ctx.fillStyle = '#064e3b';
+          ctx.fillRect(hx - offset, hy - treeH * 0.35, treeW, treeH);
+          ctx.fillRect(hx + offset - treeW, hy - treeH * 0.35, treeW, treeH);
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.arc(hx - offset + treeW / 2, hy - treeH * 0.35, 28 + depth * 30, 0, Math.PI * 2);
+          ctx.arc(hx + offset - treeW / 2, hy - treeH * 0.35, 28 + depth * 30, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw words, bat guys, and ammo-box guys sorted back-to-front by z
+        const sorted = [...state.jungleEnemies].sort((a, b) => a.z - b.z);
+        sorted.forEach(en => {
+          const scale = 0.45 + en.z * 1.15;
+          ctx.save();
+          if (en.kind === 'word') {
+            ctx.fillStyle = en.hitFlash > 0 ? '#ffffff' : '#16a34a';
+            ctx.strokeStyle = '#bbf7d0';
+            ctx.lineWidth = Math.max(1.5, 2 * scale);
+            ctx.beginPath();
+            ctx.roundRect(en.x - en.w / 2, en.y - en.h / 2, en.w, en.h, 12 * scale);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = en.hitFlash > 0 ? '#0f172a' : '#ffffff';
+            ctx.font = `800 ${Math.round(13 * scale)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(en.text, en.x, en.y + 1);
+          } else {
+            // Мужик с битой или мужик с коробкой патронов
+            ctx.translate(en.x, en.y);
+            ctx.scale(scale, scale);
+
+            // Голова
+            ctx.fillStyle = '#fed7aa';
+            ctx.beginPath();
+            ctx.arc(0, -24, 10, 0, Math.PI * 2);
+            ctx.fill();
+            // Кепка/волосы
+            ctx.fillStyle = en.kind === 'bat_guy' ? '#991b1b' : '#b45309';
+            ctx.fillRect(-10, -34, 20, 7);
+
+            // Туловище
+            ctx.fillStyle = en.kind === 'bat_guy' ? '#dc2626' : '#0284c7';
+            ctx.beginPath();
+            ctx.roundRect(-13, -13, 26, 28, 6);
+            ctx.fill();
+
+            // Ноги
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-6, 15); ctx.lineTo(-8, 30);
+            ctx.moveTo(6, 15); ctx.lineTo(8, 30);
+            ctx.stroke();
+
+            if (en.kind === 'bat_guy') {
+              // Бита в руке
+              ctx.strokeStyle = '#d97706';
+              ctx.lineWidth = 5;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(12, 2);
+              ctx.lineTo(26, -22);
+              ctx.stroke();
+              ctx.fillStyle = '#fca5a5';
+              ctx.font = '900 10px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('🏏 БИТА', 0, -40);
+            } else {
+              // Коробка с патронами в руках
+              ctx.fillStyle = '#ca8a04';
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.roundRect(-15, -4, 30, 18, 3);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#0f172a';
+              ctx.font = '900 9px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('AMMO', 0, 8);
+              ctx.fillStyle = '#fde047';
+              ctx.font = '900 10px Inter, sans-serif';
+              ctx.fillText('📦 ПАТРОНЫ', 0, -40);
+            }
+          }
+          ctx.restore();
+        });
+
+        // Bullets flying into depth
+        state.bullets.forEach(b => {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(b.x - b.vx * 0.012, b.y - b.vy * 0.012, b.r * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const cx = state.pointer.x;
+        const cy = state.pointer.y;
+
+        if (state.scoped) {
+          // Полноэкранный снайперский прицел АВП
+          ctx.save();
+          const scopeR = Math.min(state.width, state.height) * 0.36;
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+          ctx.beginPath();
+          ctx.rect(0, 0, state.width, state.height);
+          ctx.arc(cx, cy, scopeR, 0, Math.PI * 2, true);
+          ctx.fill();
+
+          // Линза прицела
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, scopeR, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = state.reloading ? '#fbbf24' : 'rgba(248, 250, 252, 0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - scopeR, cy); ctx.lineTo(cx + scopeR, cy);
+          ctx.moveTo(cx, cy - scopeR); ctx.lineTo(cx, cy + scopeR);
+          ctx.stroke();
+
+          // Мил-дот риски
+          for (let d = -3; d <= 3; d++) {
+            if (d === 0) continue;
+            const off = d * (scopeR * 0.22);
+            ctx.beginPath();
+            ctx.moveTo(cx + off, cy - 5); ctx.lineTo(cx + off, cy + 5);
+            ctx.moveTo(cx - 5, cy + off); ctx.lineTo(cx + 5, cy + off);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Снайперский прицел-перекрестие АВП
+          ctx.save();
+          ctx.strokeStyle = state.reloading ? '#fbbf24' : '#4ade80';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+          ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 6, cy);
+          ctx.moveTo(cx + 6, cy); ctx.lineTo(cx + 26, cy);
+          ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 6);
+          ctx.moveTo(cx, cy + 6); ctx.lineTo(cx, cy + 26);
+          ctx.stroke();
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // АВП с оптическим прицелом в руках от первого лица (без питбайка)
+          ctx.save();
+          const baseX = state.width * 0.62;
+          const baseY = state.height;
+          const angle = Math.atan2(cy - (baseY - 60), cx - baseX) * 0.28;
+          const recoilY = state.weaponRecoil * 22;
+          const reloadDip = state.reloading ? Math.sin((state.reloadTimer / state.reloadDuration) * Math.PI) * 42 : 0;
+
+          ctx.translate(baseX + (cx - state.width * 0.5) * 0.14, baseY + recoilY + reloadDip);
+          ctx.rotate(angle);
+
+          // Длинный тёмный ствол АВП + дульный тормоз
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-6, -152, 12, 86);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-9, -160, 18, 12);
+
+          // Оливково-зелёный корпус АВП
+          ctx.fillStyle = '#3f6212';
+          ctx.strokeStyle = '#1a2e05';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-16, -96, 32, 100, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          // Оптический прицел сверху
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-12, -124, 24, 46, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Голубая линза оптики
+          ctx.fillStyle = '#0ea5e9';
+          ctx.beginPath();
+          ctx.arc(0, -121, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Рука / перчатка Егора
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath();
+          ctx.roundRect(-22, -46, 44, 52, 12);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // Reload progress bar at center bottom when reloading
+        if (state.reloading) {
+          const pct = 1 - Math.max(0, state.reloadTimer / state.reloadDuration);
+          const bw = 150;
+          const bx = state.width / 2 - bw / 2;
+          const by = state.height - 28;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, 12, 6);
+          ctx.fill();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.roundRect(bx + 2, by + 2, (bw - 4) * pct, 8, 4);
+          ctx.fill();
+        }
+      }
+
+      function drawRunnerScene() {
+        const sky = ctx.createLinearGradient(0, 0, 0, state.height);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.65, '#1e293b');
+        sky.addColorStop(1, '#334155');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, state.width, state.height);
+
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.16)';
+        ctx.beginPath();
+        ctx.arc(state.width - 90, 75, 42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(state.width - 90, 75, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        state.clouds.forEach(c => {
+          ctx.beginPath();
+          ctx.roundRect(c.x, c.y, c.w, 18, 9);
+          ctx.fill();
+        });
+
+        state.hills.forEach(h => {
+          ctx.fillStyle = h.color;
+          ctx.beginPath();
+          ctx.moveTo(h.x, state.groundY);
+          ctx.quadraticCurveTo(h.x + h.w / 2, state.groundY - h.h, h.x + h.w, state.groundY);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, state.groundY, state.width, state.height - state.groundY);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, state.groundY, state.width, 11);
+
+        ctx.fillStyle = '#cbd5e1';
+        const dashOffset = (state.distance * 0.8) % 60;
+        for (let x = -dashOffset; x < state.width; x += 60) {
+          ctx.fillRect(x, state.groundY + 22, 28, 5);
+        }
+
+        state.obstacles.forEach(o => {
+          ctx.font = '26px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(o.emoji, o.x + o.w / 2, o.y + o.h + 4);
+        });
+
+        state.heals.forEach(h => {
+          const hy = h.y + Math.sin(h.phase) * 8;
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.22)';
+          ctx.beginPath();
+          ctx.arc(h.x, hy, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '22px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🌰', h.x, hy);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '800 11px Inter, sans-serif';
+          ctx.fillText('Тутло мӑйӑр', h.x, hy - 26);
+        });
+
+        state.nickItems.forEach(item => {
+          ctx.save();
+          if (item.isBalloon) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(item.x, item.y - item.h / 2);
+            ctx.lineTo(item.x, item.y - item.h / 2 - 16);
+            ctx.stroke();
+            ctx.fillStyle = '#ec4899';
+            ctx.beginPath();
+            ctx.arc(item.x, item.y - item.h / 2 - 23, 9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = item.isMissing ? '#f97316' : '#0284c7';
+          ctx.strokeStyle = item.isMissing ? '#fed7aa' : '#bae6fd';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(item.x - item.w / 2, item.y - item.h / 2, item.w, item.h, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.text, item.x, item.y + 1);
+          ctx.restore();
+        });
+
+        drawPitbikeEgor(state.player.x, state.player.y, state.player.wheelAngle, state.player.wheelie, false);
+
+        if (state.mode === 'bat_cutscene') {
+          ctx.save();
+          ctx.translate(state.batCutscene.guyX, state.groundY);
+          // Ноги
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(-6, -20); ctx.lineTo(-8, 0);
+          ctx.moveTo(6, -20); ctx.lineTo(8, 0);
+          ctx.stroke();
+          // Тело
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(-12, -48, 24, 28, 6);
+          ctx.fill();
+          // Голова
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath();
+          ctx.arc(0, -58, 10, 0, Math.PI * 2);
+          ctx.fill();
+          // Бита замахивается влево к Егору
+          const swing = state.batCutscene.hitDone ? -0.9 : 0.4;
+          ctx.save();
+          ctx.translate(-10, -40);
+          ctx.rotate(swing);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-28, -22);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+
+      function drawStairsScene() {
+        const w = state.width;
+        const h = state.height;
+        const vx = w * 0.5;
+        const vy = h * 0.22;
+
+        ctx.save();
+        // Камера при прыжке поднимается, при падении/подножке заваливается набок!
+        const jumpShift = state.stairsJumpY * 0.45;
+        const bob = (state.mode === 'playing' && (state.stairsWalking || state.keys.up)) ? Math.sin(state.stairsPhase) * 4 : 0;
+        let tilt = state.stairsFallTilt * 0.16;
+        if (state.mode === 'bat_cutscene') {
+          tilt = Math.min(0.45, state.batCutscene.timer * 0.9);
+        }
+        ctx.translate(w / 2, h / 2 + jumpShift + bob);
+        ctx.rotate(tilt);
+        ctx.translate(-w / 2, -h / 2);
+
+        // Стены подъезда (перспектива)
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Лестничный проём внизу
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(vx - w * 0.12, vy);
+        ctx.lineTo(vx + w * 0.12, vy);
+        ctx.lineTo(w * 0.96, h);
+        ctx.lineTo(w * 0.04, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ступеньки от первого лица (движутся на камеру снизу вверх/вглубь)
+        const numSteps = 12;
+        const scroll = (state.distance * 0.004) % 1;
+        for (let i = 0; i < numSteps; i++) {
+          const t1 = Math.pow((i + scroll) / numSteps, 1.5);
+          const t2 = Math.pow((i + 1 + scroll) / numSteps, 1.5);
+          const y1 = vy + t1 * (h - vy);
+          const y2 = vy + t2 * (h - vy);
+          const halfW1 = w * (0.12 + t1 * 0.34);
+          const halfW2 = w * (0.12 + t2 * 0.34);
+
+          ctx.fillStyle = i % 2 === 0 ? '#334155' : '#475569';
+          ctx.beginPath();
+          ctx.moveTo(vx - halfW1, y1);
+          ctx.lineTo(vx + halfW1, y1);
+          ctx.lineTo(vx + halfW2, y2);
+          ctx.lineTo(vx - halfW2, y2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.5 + t1 * 2;
+          ctx.beginPath();
+          ctx.moveTo(vx - halfW2, y2);
+          ctx.lineTo(vx + halfW2, y2);
+          ctx.stroke();
+        }
+
+        // Тёмные просветы за перилами (слева и справа от лестницы)
+        ctx.fillStyle = '#020617';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(vx - w * 0.12, vy);
+        ctx.lineTo(w * 0.04, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w, 0);
+        ctx.lineTo(vx + w * 0.12, vy);
+        ctx.lineTo(w * 0.96, h);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Вертикальные балясины перил с тёмными просветами
+        for (let i = 0; i < numSteps; i++) {
+          const t = Math.pow((i + scroll) / numSteps, 1.5);
+          const yStep = vy + t * (h - vy);
+          const halfW = w * (0.12 + t * 0.34);
+          const postH = 26 + t * 70;
+          const postW = 2.5 + t * 4;
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(vx - halfW - postW / 2, yStep - postH, postW, postH);
+          ctx.fillRect(vx + halfW - postW / 2, yStep - postH, postW, postH);
+        }
+
+        // Верхние поручни перил по бокам
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(vx - w * 0.12, vy - 26);
+        ctx.lineTo(w * 0.04, h - 96);
+        ctx.moveTo(vx + w * 0.12, vy - 26);
+        ctx.lineTo(w * 0.96, h - 96);
+        ctx.stroke();
+
+        // Яблоки на лестнице
+        state.stairsApples.forEach(ap => {
+          const t = Math.pow(ap.z, 1.35);
+          const ay = vy + t * (h - vy) - 18 * t + Math.sin(ap.bob) * 5;
+          const ax = vx + ap.laneX * w * (0.15 + t * 0.45);
+          const size = Math.round(16 + t * 24);
+          ctx.font = `${size}px Inter, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🍎', ax, ay);
+        });
+
+        // Подножки: нормальная нога в джинсах и кроссовке вылезает из тёмного просвета перил
+        state.stairsTrips.forEach(tr => {
+          const t = Math.pow(tr.z, 1.35);
+          const ty = vy + t * (h - vy);
+          const halfW = w * (0.12 + t * 0.34);
+          const startX = tr.side < 0 ? (vx - halfW - 14 * t) : (vx + halfW + 14 * t);
+          const reach = halfW * 0.85 * tr.extend;
+          const footX = tr.side < 0 ? (vx - halfW + reach) : (vx + halfW - reach);
+          const dir = tr.side < 0 ? 1 : -1;
+
+          ctx.save();
+          // Штанина (джинсы)
+          ctx.strokeStyle = '#1e3a8a';
+          ctx.lineWidth = 7 + t * 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(startX, ty - 18 * t);
+          ctx.lineTo(footX - dir * 10 * t, ty - 4 * t);
+          ctx.stroke();
+
+          // Носок
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 5 + t * 9;
+          ctx.beginPath();
+          ctx.moveTo(footX - dir * 12 * t, ty - 4 * t);
+          ctx.lineTo(footX - dir * 4 * t, ty - 2 * t);
+          ctx.stroke();
+
+          // Кроссовок с подошвой
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.ellipse(footX, ty - 3 * t, 14 * t + 4, 7 * t + 2, dir * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.ellipse(footX, ty + 1 * t, 14 * t + 4, 3 * t + 1, dir * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (t > 0.25 && tr.extend > 0.4) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = `900 ${Math.round(10 + t * 7)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('⚠️ СТОЙ / ПРЫГАЙ', vx, ty - 28 * t - 8);
+          }
+          ctx.restore();
+        });
+
+        // Дрон-наблюдатель (подлетает на 5 секунд)
+        if (state.mode === 'playing' && state.drone.state !== 'idle') {
+          const dr = state.drone;
+          const dx = vx;
+          const dy = h * 0.25 + Math.sin(dr.bob) * 8;
+          ctx.save();
+          // Луч сканера
+          if (dr.state === 'scanning') {
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
+            ctx.beginPath();
+            ctx.moveTo(dx - 12, dy + 10);
+            ctx.lineTo(dx + 12, dy + 10);
+            ctx.lineTo(w * 0.85, h);
+            ctx.lineTo(w * 0.15, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          // Корпус дрона
+          ctx.fillStyle = dr.state === 'scanning' ? '#ef4444' : '#f59e0b';
+          ctx.beginPath();
+          ctx.roundRect(dx - 26, dy - 10, 52, 20, 10);
+          ctx.fill();
+          // Пропеллеры
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(dx - 38, dy - 14); ctx.lineTo(dx - 16, dy - 14);
+          ctx.moveTo(dx + 16, dy - 14); ctx.lineTo(dx + 38, dy - 14);
+          ctx.stroke();
+          // Глаз камеры
+          ctx.fillStyle = dr.state === 'scanning' ? '#fef08a' : '#0f172a';
+          ctx.beginPath();
+          ctx.arc(dx, dy + 2, 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Плашка предупреждения
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(vx - 135, dy + 22, 270, 30, 12);
+          ctx.fill();
+          ctx.fillStyle = dr.state === 'scanning' ? '#f87171' : '#fbbf24';
+          ctx.font = '900 13px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const label = dr.state === 'warning'
+            ? `⚠️ ДРОН ПОДЛЕТАЕТ! ОТПУСТИ!`
+            : `🔴 СТОЙ! ДРОН СМОТРИТ: ${dr.timer.toFixed(1)}с`;
+          ctx.fillText(label, vx, dy + 37);
+          ctx.restore();
+        }
+
+        // Кат-сцена в 1-м лице: Егор упал, сверху подходит мужик с битой и бьёт!
+        if (state.mode === 'bat_cutscene') {
+          const progress = Math.min(1, state.batCutscene.timer / 0.7);
+          const scale = 0.6 + progress * 1.1;
+          ctx.save();
+          ctx.translate(vx, h * 0.52);
+          ctx.scale(scale, scale);
+
+          // Мужик стоит над упавшим Егором
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.roundRect(-24, -10, 48, 65, 10);
+          ctx.fill();
+
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath();
+          ctx.arc(0, -30, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Бита замахивается прямо в камеру
+          const swing = state.batCutscene.hitDone ? 0.9 : -0.4;
+          ctx.save();
+          ctx.translate(22, 0);
+          ctx.rotate(swing);
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-18, -56);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function draw() {
+        if (state.gameType === 'jungle') {
+          drawJungleScene();
+        } else if (state.gameType === 'stairs') {
+          drawStairsScene();
+        } else {
+          drawRunnerScene();
+        }
+
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.78)';
+        state.snowflakes.forEach(sf => {
+          ctx.beginPath();
+          ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        state.particles.forEach(p => {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        state.popups.forEach(pop => {
+          ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.fillStyle = pop.color;
+          ctx.font = '900 15px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(pop.text, pop.x, pop.y);
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function loop(timestamp) {
+        if (!state.lastTime) state.lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+        state.lastTime = timestamp;
+
+        state.snowflakes.forEach(sf => {
+          sf.x += sf.vx * dt;
+          sf.y += sf.vy * dt;
+          if (sf.y > state.height) { sf.y = -5; sf.x = Math.random() * state.width; }
+          if (sf.x < 0) sf.x = state.width;
+          if (sf.x > state.width) sf.x = 0;
+        });
+
+        update(dt);
+        draw();
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      // Mode selection: 1st tap selects, 2nd tap (or dblclick) enters & starts!
+      let lastCardTapTime = 0;
+      let lastCardTapped = null;
+      modeCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const now = performance.now();
+          const sameCard = lastCardTapped === card;
+          const isDouble = sameCard && (now - lastCardTapTime) < 420;
+          lastCardTapTime = now;
+          lastCardTapped = card;
+
+          state.gameType = card.dataset.mode;
+          updateModeSelectorUI();
+          resizeCanvas();
+
+          if (isDouble) {
+            lastCardTapTime = 0;
+            startGame();
+          }
+        });
+        card.addEventListener('dblclick', () => {
+          state.gameType = card.dataset.mode;
+          updateModeSelectorUI();
+          resizeCanvas();
+          startGame();
+        });
+      });
+
+      switchModeBtn.addEventListener('click', () => {
+        openMenu('Выбор режима', 'Выбери сюжет, бесконечный заезд, джунгли с АВП или спуск с лестницы!');
+      });
+
+      // Keyboard Events
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+          state.keys.up = true;
+          if (!e.repeat && state.gameType !== 'jungle') doJump();
+        }
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = true;
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') state.keys.turbo = true;
+        if (e.code === 'Space' || e.code === 'KeyF') {
+          state.keys.fire = true;
+          if (!e.repeat) doJump();
+        }
+        if (e.code === 'KeyR') {
+          if (!e.repeat) startReload();
+        }
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          if (state.mode === 'playing' || state.mode === 'paused') togglePause();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') state.keys.up = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') state.keys.down = false;
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyE') state.keys.turbo = false;
+        if (e.code === 'Space' || e.code === 'KeyF') state.keys.fire = false;
+      });
+
+      // Touch & Mouse Button Controls
+      btnReload.addEventListener('click', () => { ensureAudio(); startReload(); });
+
+
+      btnAction.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        if (state.gameType === 'jungle') state.keys.fire = true;
+        doJump();
+      });
+      btnAction.addEventListener('pointerup', () => { state.keys.fire = false; });
+      btnAction.addEventListener('pointerleave', () => { state.keys.fire = false; });
+
+      // Canvas Pointer Aim + Mobile Swipe Controls
+      const swipe = {
+        active: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        jumpedInSwipe: false,
+        movedHoriz: false,
+        jungleMoveMode: false,
+        lastTapTime: 0
+      };
+
+      function updatePointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        state.pointer.x = e.clientX - rect.left;
+        state.pointer.y = e.clientY - rect.top;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.mode !== 'playing') return;
+        ensureAudio();
+        updatePointerPos(e);
+        swipe.active = true;
+        swipe.startX = state.pointer.x;
+        swipe.startY = state.pointer.y;
+        swipe.lastX = state.pointer.x;
+        swipe.lastY = state.pointer.y;
+        swipe.jumpedInSwipe = false;
+        swipe.movedHoriz = false;
+
+        const now = performance.now();
+        const isDoubleTap = (now - swipe.lastTapTime) < 280;
+        swipe.lastTapTime = isDoubleTap ? 0 : now;
+
+        if (state.gameType === 'jungle') {
+          if (isDoubleTap) {
+            state.scoped = !state.scoped;
+          } else {
+            state.pointer.active = true;
+            shootBullet(state.pointer.x, state.pointer.y);
+          }
+        } else if (state.gameType === 'stairs') {
+          state.stairsWalking = true;
+          if (isDoubleTap) {
+            doJump();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!swipe.active || state.mode !== 'playing') return;
+        updatePointerPos(e);
+        const dx = state.pointer.x - swipe.startX;
+        const dy = state.pointer.y - swipe.startY;
+
+        if (state.gameType === 'jungle') {
+          if (dy > 55 && Math.abs(dx) < 35) {
+            startReload();
+          }
+          swipe.lastX = state.pointer.x;
+          swipe.lastY = state.pointer.y;
+          return;
+        }
+
+        // Свайпы в режимах раннера ("По 1 слову" и "Бесконечный")
+        if (dy < -28 && !swipe.jumpedInSwipe) {
+          doJump();
+          swipe.jumpedInSwipe = true;
+        } else if (dy > 36 && state.player.y < state.groundY) {
+          // Свайп вниз — быстрое приземление
+          state.player.vy = Math.max(state.player.vy, 520);
+        }
+
+
+        swipe.lastX = state.pointer.x;
+        swipe.lastY = state.pointer.y;
+      });
+
+      function endSwipe() {
+        if (swipe.active && state.mode === 'playing' && state.gameType !== 'jungle') {
+          // Если это был короткий тап без свайпа — прыжок
+          const dist = Math.hypot(swipe.lastX - swipe.startX, swipe.lastY - swipe.startY);
+          if (dist < 14 && !swipe.jumpedInSwipe && state.gameType !== 'stairs') {
+            doJump();
+          }
+          if (swipe.movedHoriz) {
+            state.keys.left = false;
+            state.keys.right = false;
+          }
+        }
+        if (state.gameType === 'stairs') {
+          state.stairsWalking = false;
+        }
+        swipe.active = false;
+        swipe.jungleMoveMode = false;
+        state.pointer.active = false;
+      }
+
+      window.addEventListener('pointerup', endSwipe);
+      window.addEventListener('pointercancel', endSwipe);
+
+      // UI Buttons
+      startBtn.addEventListener('click', startGame);
+      backBtn.addEventListener('click', () => openMenu('Egor game', 'Нажми 2 раза на любой режим, чтобы начать!'));
+      overlayBackBtn.addEventListener('click', () => openMenu('Egor game', 'Нажми 2 раза на любой режим, чтобы начать!'));
+
+      canvas.addEventListener('contextmenu', (e) => {
+        if (state.gameType === 'jungle') {
+          e.preventDefault();
+          if (state.mode === 'playing') state.scoped = !state.scoped;
+        }
+      });
+      pauseBtn.addEventListener('click', togglePause);
+
+      musicBtn.addEventListener('click', () => {
+        musicEnabled = !musicEnabled;
+        musicBtn.textContent = musicEnabled ? '🎵 Музыка' : '🔇 Музыка';
+        if (musicEnabled) ensureAudio();
+      });
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊 Звук' : '🔇 Без звука';
+        if (soundEnabled) ensureAudio();
+      });
+
+      function openCollection() {
+        renderCollectionGrid();
+        collectionModal.classList.remove('hidden');
+      }
+
+      openCollectionBtn.addEventListener('click', openCollection);
+      overlayCollectionBtn.addEventListener('click', openCollection);
+      closeCollectionBtn.addEventListener('click', () => collectionModal.classList.add('hidden'));
+      openChangelogBtn.addEventListener('click', () => changelogModal.classList.remove('hidden'));
+      closeChangelogBtn.addEventListener('click', () => changelogModal.classList.add('hidden'));
+      openInfoBtn.addEventListener('click', () => infoModal.classList.remove('hidden'));
+      closeInfoBtn.addEventListener('click', () => infoModal.classList.add('hidden'));
+
+      resetProgressBtn.addEventListener('click', () => {
+        state.collectedSet.clear();
+        state.bestScore = 0;
+        state.elo = 1000;
+        saveProgress();
+        renderCollectionGrid();
+        updateHUD();
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        initBackground();
+        updateModeSelectorUI();
+        renderCollectionGrid();
+        updateHUD();
+        startMusicLoop();
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
